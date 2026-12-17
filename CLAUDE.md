@@ -74,6 +74,10 @@ Frontend (`frontend/src/app/board/`):
 - Every action works with the keyboard (move buttons next to the drag handle), and focus is put back deliberately after an element disappears or moves.
 - Tests use `HttpTestingController` for HTTP, or a stand-in `BoardService` for components.
 
+## Working on features
+
+Features are planned in `docs/plans/<feature>.md` and built one step at a time with the project skill `/feature-step` (`.claude/skills/feature-step/SKILL.md`): one layer per step with its tests, a full check, then a stop so the user can review and commit.
+
 ## Git related
 - When creating a pullrequest refer to develop branch
 - Later down the line releases that are going to be deployed will be merged to master
