@@ -36,6 +36,11 @@ public class BoardColumnService {
 		return columns.findByBoardIdOrderByPositionAsc(boardId);
 	}
 
+	@Transactional(readOnly = true)
+	public BoardColumn getColumn(long columnId) {
+		return requireColumn(columnId);
+	}
+
 	/** Adds a column at the right end of the board. */
 	public BoardColumn createColumn(long boardId, String name) {
 		Board board = requireBoard(boardId);

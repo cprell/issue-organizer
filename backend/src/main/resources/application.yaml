@@ -4,5 +4,8 @@ spring:
     username: tickets
     password: tickets
   jpa:
+    # Keep the database session inside service transactions; lazy loading in a
+    # controller fails loudly instead of firing hidden queries.
+    open-in-view: false
     hibernate:
       ddl-auto: validate

@@ -95,6 +95,18 @@ class BoardColumnServiceTest {
 	}
 
 	@Nested
+	class GetColumn {
+
+		@Test
+		void failsWhenColumnDoesNotExist() {
+			when(columns.findById(10L)).thenReturn(Optional.empty());
+
+			assertThatThrownBy(() -> service.getColumn(10L))
+					.isInstanceOf(ColumnNotFoundException.class);
+		}
+	}
+
+	@Nested
 	class RenameColumn {
 
 		@Test
