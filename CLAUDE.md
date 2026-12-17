@@ -43,3 +43,7 @@ Frontend (run in `frontend/`, after `npm install`):
 Database schema: Hibernate runs with `ddl-auto: validate`, so it never creates or changes tables. Every schema change needs a Flyway migration in `backend/src/main/resources/db/migration/` (named `V1__description.sql`, `V2__...`). Each JPA entity must match the tables those migrations create, or the backend fails at startup.
 
 There is no API contract between frontend and backend yet. When you add the first endpoints, document the base path (for example `/api`) and how the frontend reaches the backend in development (an Angular dev proxy or CORS) here.
+
+## Git related
+- When creating a pullrequest refer to develop branch
+- Later down the line releases that are going to be deployed will be merged to master
