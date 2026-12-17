@@ -7,35 +7,7 @@ import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../shared
 @Component({
   selector: 'app-add-column-form',
   imports: [FormField, FormRoot],
-  template: `
-    <form
-      [formRoot]="columnForm"
-      class="flex w-72 shrink-0 flex-col gap-2 rounded-lg border border-dashed border-slate-400 p-3"
-    >
-      <label for="new-column-name" class="text-sm font-medium text-slate-900">Neue Spalte</label>
-      <input
-        id="new-column-name"
-        type="text"
-        autocomplete="off"
-        [formField]="columnForm.name"
-        [attr.aria-invalid]="showError()"
-        aria-describedby="new-column-error"
-        class="rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
-      />
-      <p id="new-column-error" class="text-sm text-red-700" aria-live="polite">
-        @if (showError()) {
-          {{ errorMessage() }}
-        }
-      </p>
-      <button
-        type="submit"
-        [disabled]="columnForm().submitting()"
-        class="self-start rounded bg-blue-700 px-3 py-1 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
-      >
-        Hinzufügen
-      </button>
-    </form>
-  `,
+  templateUrl: './add-column-form.html',
 })
 export class AddColumnForm {
   private readonly board = inject(BoardService);

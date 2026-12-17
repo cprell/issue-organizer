@@ -16,37 +16,7 @@ import { columnErrorMessage } from '../../shared/column-name';
 /** Asks whether a column should really be deleted, and deletes it on confirmation. */
 @Component({
   selector: 'app-column-delete-confirm',
-  template: `
-    <div
-      role="group"
-      [attr.aria-labelledby]="questionId()"
-      (keydown.escape)="cancel()"
-      class="flex flex-col gap-2 rounded border border-red-700 bg-white p-2"
-    >
-      <p [id]="questionId()" class="text-sm text-slate-900">
-        Spalte „{{ column().name }}“ wirklich löschen?
-      </p>
-      <div class="flex gap-2">
-        <button
-          #keepButton
-          type="button"
-          [disabled]="deleting()"
-          (click)="cancel()"
-          class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
-        >
-          Abbrechen
-        </button>
-        <button
-          type="button"
-          [disabled]="deleting()"
-          (click)="confirm()"
-          class="rounded bg-red-700 px-3 py-1 text-sm font-medium text-white hover:bg-red-800 focus:outline-2 focus:outline-offset-2 focus:outline-red-700 disabled:opacity-60"
-        >
-          Löschen
-        </button>
-      </div>
-    </div>
-  `,
+  templateUrl: './column-delete-confirm.html',
 })
 export class ColumnDeleteConfirm {
   private readonly board = inject(BoardService);
