@@ -1,3 +1,4 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -40,6 +41,32 @@ export class BoardService {
       columns.map((column) => (column.id === columnId ? renamed : column)),
     );
     return renamed;
+  }
+
+  /**
+   * Moves a column to another place (0 = leftmost). The list changes at once, before the backend
+   * answers, so dragging feels instant. If saving fails, the saved order is loaded again.
+   */
+  async moveColumn(columnId: number, toIndex: number): Promise<void> {
+    const current = this.columns.value();
+    const fromIndex = current.findIndex((column) => column.id === columnId);
+    if (fromIndex < 0 || toIndex < 0 || toIndex >= current.length || fromIndex === toIndex) {
+      return;
+    }
+    const reordered = [...current];
+    moveItemInArray(reordered, fromIndex, toIndex);
+    this.columns.set(reordered.map((column, index) => ({ ...column, position: index })));
+
+    try {
+      await firstValueFrom(
+        this.http.put<Column[]>(`/api/boards/${this.boardId()}/columns/order`, {
+          columnIds: reordered.map((column) => column.id),
+        }),
+      );
+    } catch (error) {
+      this.columns.reload();
+      throw error;
+    }
   }
 
   /** Deletes a column. The backend closes the gap in the positions; the local list does the same. */

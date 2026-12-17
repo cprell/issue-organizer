@@ -1,1 +1,22 @@
 @import 'tailwindcss';
+
+/* Drag & drop of board columns (Angular CDK adds these classes while dragging). */
+.cdk-drag-preview {
+  @apply rounded-lg shadow-lg;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}

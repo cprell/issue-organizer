@@ -59,6 +59,49 @@ describe('BoardService', () => {
     expect(service.columns.value()).toEqual([todo]);
   });
 
+  it('moves a column at once and then saves the full order', async () => {
+    const review: Column = { id: 12, boardId: 1, name: 'Review', position: 2 };
+    await loadColumns([todo, done, review]);
+
+    const moved = service.moveColumn(12, 0);
+
+    // Already reordered before the backend answered.
+    expect(service.columns.value().map((c) => [c.name, c.position])).toEqual([
+      ['Review', 0],
+      ['To Do', 1],
+      ['Done', 2],
+    ]);
+    const request = http.expectOne({ method: 'PUT', url: '/api/boards/1/columns/order' });
+    expect(request.request.body).toEqual({ columnIds: [12, 10, 11] });
+    request.flush([]);
+    await moved;
+  });
+
+  it('ignores a move to the same or an impossible place', async () => {
+    await loadColumns([todo, done]);
+
+    await service.moveColumn(10, 0);
+    await service.moveColumn(10, 5);
+    await service.moveColumn(99, 0);
+
+    expect(service.columns.value()).toEqual([todo, done]);
+  });
+
+  it('loads the saved order again when saving a move fails', async () => {
+    await loadColumns([todo, done]);
+
+    const moved = service.moveColumn(11, 0);
+    http
+      .expectOne({ method: 'PUT', url: '/api/boards/1/columns/order' })
+      .flush(null, { status: 500, statusText: 'Server Error' });
+
+    await expect(moved).rejects.toMatchObject({ status: 500 });
+    TestBed.tick();
+    http.expectOne('/api/boards/1/columns').flush([todo, done]);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(service.columns.value()).toEqual([todo, done]);
+  });
+
   it('renames a column in the loaded list', async () => {
     await loadColumns([todo, done]);
 

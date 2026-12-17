@@ -113,6 +113,45 @@ describe('BoardColumn', () => {
     });
   });
 
+  describe('move', () => {
+    function arrow(direction: 'links' | 'rechts'): HTMLButtonElement {
+      return element.querySelector(
+        `button[aria-label="Spalte To Do nach ${direction} verschieben"]`,
+      )!;
+    }
+
+    it('disables the arrow towards the edge of the board', async () => {
+      fixture.componentRef.setInput('isFirst', true);
+      await fixture.whenStable();
+
+      expect(arrow('links').disabled).toBe(true);
+      expect(arrow('rechts').disabled).toBe(false);
+    });
+
+    it('asks the page to move it one place and keeps the focus on the arrow', async () => {
+      const moveBy = vi.fn();
+      fixture.componentInstance.moveBy.subscribe(moveBy);
+
+      arrow('rechts').click();
+      await fixture.whenStable();
+
+      expect(moveBy).toHaveBeenCalledWith(1);
+      expect(document.activeElement).toBe(arrow('rechts'));
+    });
+
+    it('moves the focus to the other arrow when the edge is reached', async () => {
+      // Simulate the page: after the move the column is the last one.
+      fixture.componentInstance.moveBy.subscribe(() =>
+        fixture.componentRef.setInput('isLast', true),
+      );
+
+      arrow('rechts').click();
+      await fixture.whenStable();
+
+      expect(document.activeElement).toBe(arrow('links'));
+    });
+  });
+
   describe('delete', () => {
     it('asks first and focuses the harmless choice', async () => {
       await click('Löschen');

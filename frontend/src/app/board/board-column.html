@@ -2,10 +2,20 @@
   class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-slate-100 p-3"
   [attr.aria-labelledby]="headingId()"
 >
-  <!-- Stays in the DOM while editing (visually hidden) so the section keeps its name. -->
-  <h2 [id]="headingId()" class="font-semibold text-slate-900" [class.sr-only]="editing()">
-    {{ column().name }}
-  </h2>
+  <div class="flex items-center gap-2">
+    <!-- Mouse and touch only; keyboard users get the arrow buttons below. -->
+    <span
+      cdkDragHandle
+      aria-hidden="true"
+      title="Ziehen zum Verschieben"
+      class="cursor-grab select-none px-1 text-slate-600 active:cursor-grabbing"
+      >⠿</span
+    >
+    <!-- Stays in the DOM while editing (visually hidden) so the section keeps its name. -->
+    <h2 [id]="headingId()" class="font-semibold text-slate-900" [class.sr-only]="editing()">
+      {{ column().name }}
+    </h2>
+  </div>
 
   @if (editing()) {
     <form [formRoot]="renameForm" class="flex flex-col gap-2">
@@ -74,6 +84,26 @@
     </div>
   } @else {
     <div class="flex gap-2">
+      <button
+        #leftButton
+        type="button"
+        [disabled]="isFirst()"
+        (click)="move(-1)"
+        [attr.aria-label]="'Spalte ' + column().name + ' nach links verschieben'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
+      >
+        ←
+      </button>
+      <button
+        #rightButton
+        type="button"
+        [disabled]="isLast()"
+        (click)="move(1)"
+        [attr.aria-label]="'Spalte ' + column().name + ' nach rechts verschieben'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
+      >
+        →
+      </button>
       <button
         #renameButton
         type="button"

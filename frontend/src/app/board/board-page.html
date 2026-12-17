@@ -18,11 +18,30 @@
   } @else if (columns.isLoading() && columns.value().length === 0) {
     <p class="text-slate-600">Spalten werden geladen …</p>
   } @else {
+    @if (moveError()) {
+      <p role="alert" class="mb-4 rounded border border-red-700 bg-red-50 p-3 text-red-800">
+        {{ moveError() }}
+      </p>
+    }
     <div class="flex items-start gap-4 overflow-x-auto pb-4">
       @if (columns.value().length > 0) {
-        <ol class="flex items-start gap-4" aria-label="Spalten">
-          @for (column of columns.value(); track column.id) {
-            <li><app-board-column [column]="column" (deleted)="focusHeading()" /></li>
+        <ol
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          (cdkDropListDropped)="drop($event)"
+          class="flex items-start gap-4"
+          aria-label="Spalten"
+        >
+          @for (column of columns.value(); track column.id; let first = $first, last = $last) {
+            <li cdkDrag>
+              <app-board-column
+                [column]="column"
+                [isFirst]="first"
+                [isLast]="last"
+                (moveBy)="move(column, $event)"
+                (deleted)="focusHeading()"
+              />
+            </li>
           }
         </ol>
       } @else {

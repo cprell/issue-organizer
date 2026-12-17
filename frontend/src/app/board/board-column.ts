@@ -1,3 +1,4 @@
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import {
   Component,
   ElementRef,
@@ -18,7 +19,7 @@ import { ColumnNameModel, columnErrorMessage, columnNameSchema } from './column-
 /** One column of the board: shows its name and lets the user rename or delete it. */
 @Component({
   selector: 'app-board-column',
-  imports: [FormField, FormRoot],
+  imports: [CdkDragHandle, FormField, FormRoot],
   templateUrl: './board-column.html',
 })
 export class BoardColumn {
@@ -26,6 +27,11 @@ export class BoardColumn {
   private readonly injector = inject(Injector);
 
   readonly column = input.required<Column>();
+  readonly isFirst = input(false);
+  readonly isLast = input(false);
+
+  /** Asks the page to move this column: -1 one place left, +1 one place right. */
+  readonly moveBy = output<number>();
 
   /** Emitted after the column was deleted, so the page can move the focus elsewhere. */
   readonly deleted = output<void>();
@@ -43,6 +49,8 @@ export class BoardColumn {
   private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
   private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
   private readonly keepButton = viewChild<ElementRef<HTMLButtonElement>>('keepButton');
+  private readonly leftButton = viewChild<ElementRef<HTMLButtonElement>>('leftButton');
+  private readonly rightButton = viewChild<ElementRef<HTMLButtonElement>>('rightButton');
 
   private readonly model = signal<ColumnNameModel>({ name: '' });
 
@@ -92,6 +100,20 @@ export class BoardColumn {
   protected stopEditing(): void {
     this.editing.set(false);
     this.focusAfterRender(() => this.renameButton()?.nativeElement.focus());
+  }
+
+  protected move(step: -1 | 1): void {
+    this.moveBy.emit(step);
+    // Moving the column moves its DOM element, and the browser drops the focus on the way.
+    // Put it back on the same button, or on the other one if this end was reached.
+    this.focusAfterRender(() => {
+      const [same, other] =
+        step < 0
+          ? [this.leftButton(), this.rightButton()]
+          : [this.rightButton(), this.leftButton()];
+      const target = same?.nativeElement.disabled ? other : same;
+      target?.nativeElement.focus();
+    });
   }
 
   protected askToDelete(): void {
