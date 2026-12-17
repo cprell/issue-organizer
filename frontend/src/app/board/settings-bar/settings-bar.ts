@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TicketTypeService } from '../data/ticket-type-service';
 import { TypeLegend } from '../type-legend/type-legend';
 import { AddTypeForm } from './add-type-form/add-type-form';
@@ -17,14 +17,7 @@ export class SettingsBar {
   protected readonly types = inject(TicketTypeService).types;
   protected readonly open = signal(false);
 
-  private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
-
   protected toggle(): void {
     this.open.update((open) => !open);
-  }
-
-  /** The deleted type's row is gone; keep keyboard users inside the panel. */
-  protected focusHeading(): void {
-    this.heading().nativeElement.focus();
   }
 }

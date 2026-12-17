@@ -1,5 +1,3 @@
-import type { MockInstance } from 'vitest';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -78,12 +76,16 @@ describe('BoardPage', () => {
   });
 
   describe('reordering', () => {
-    let announce: MockInstance<LiveAnnouncer['announce']>;
-
     beforeEach(async () => {
-      announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
       await loadColumns([todo, done]);
     });
+
+    // jsdom cannot drag with a mouse, so fire the event the CDK emits after a drop.
+    function drop(previousIndex: number, currentIndex: number) {
+      fixture.debugElement
+        .query(By.directive(CdkDropList))
+        .triggerEventHandler('cdkDropListDropped', { previousIndex, currentIndex });
+    }
 
     function expectOrderSaved(columnIds: number[]) {
       const request = http.expectOne({ method: 'PUT', url: '/api/boards/1/columns/order' });
@@ -91,23 +93,8 @@ describe('BoardPage', () => {
       return request;
     }
 
-    it('moves a column with its arrow button and announces the new place', async () => {
-      fixture.nativeElement
-        .querySelector('button[aria-label="Spalte To Do nach rechts verschieben"]')
-        .click();
-
-      expectOrderSaved([11, 10]).flush([]);
-      await fixture.whenStable();
-
-      expect(headings()).toEqual(['Done', 'To Do']);
-      expect(announce).toHaveBeenCalledWith('Spalte „To Do“ ist jetzt an Position 2 von 2.');
-    });
-
     it('moves a dropped column', async () => {
-      // jsdom cannot drag with a mouse, so fire the event the CDK emits after a drop.
-      fixture.debugElement
-        .query(By.directive(CdkDropList))
-        .triggerEventHandler('cdkDropListDropped', { previousIndex: 1, currentIndex: 0 });
+      drop(1, 0);
 
       expectOrderSaved([11, 10]).flush([]);
       await fixture.whenStable();
@@ -116,9 +103,7 @@ describe('BoardPage', () => {
     });
 
     it('restores the saved order and says so when saving fails', async () => {
-      fixture.nativeElement
-        .querySelector('button[aria-label="Spalte To Do nach rechts verschieben"]')
-        .click();
+      drop(0, 1);
 
       expectOrderSaved([11, 10]).flush(null, { status: 500, statusText: 'Server Error' });
       // The rejection travels through a few promises before the service asks for a reload.

@@ -25,7 +25,6 @@ export class ColumnDeleteConfirm {
   readonly column = input.required<Column>();
 
   readonly cancelled = output<void>();
-  readonly deleted = output<void>();
   /** Deleting failed; carries the message for the user. */
   readonly failed = output<string>();
 
@@ -40,8 +39,8 @@ export class ColumnDeleteConfirm {
   }
 
   /**
-   * Not while the delete is running: cancelling would remove this component, and the result of
-   * the request (deleted or failed) could no longer reach the column.
+   * Not while the delete is running: cancelling would remove this component, and a failure of
+   * the request could no longer reach the column.
    */
   protected cancel(): void {
     if (!this.deleting()) {
@@ -52,8 +51,8 @@ export class ColumnDeleteConfirm {
   protected async confirm(): Promise<void> {
     this.deleting.set(true);
     try {
+      // On success the column disappears from the list, and this component with it.
       await this.board.deleteColumn(this.column().id);
-      this.deleted.emit();
     } catch (error) {
       this.failed.emit(
         // On delete, 409 means the column still has tickets, not a name clash.

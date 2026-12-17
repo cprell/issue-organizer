@@ -1,7 +1,4 @@
-import type { MockInstance } from 'vitest';
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Dialog } from '@angular/cdk/dialog';
-import { Subject } from 'rxjs';
 import { CdkDropList } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { By } from '@angular/platform-browser';
@@ -14,7 +11,7 @@ import { Ticket } from '../data/ticket';
 import { TicketType } from '../data/ticket-type';
 import { TicketService } from '../data/ticket-service';
 import { TicketTypeService } from '../data/ticket-type-service';
-import { TicketDialog, TicketDialogResult } from './ticket-dialog/ticket-dialog';
+import { TicketDialog } from './ticket-dialog/ticket-dialog';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };
@@ -31,13 +28,10 @@ describe('BoardColumn', () => {
   const byColumn = signal(new Map<number, Ticket[]>());
   const moveTicket = vi.fn();
   // A stand-in for the CDK Dialog: the dialog itself has its own spec.
-  let dialogClosed: Subject<TicketDialogResult>;
   const openDialog = vi.fn();
 
   beforeEach(async () => {
-    dialogClosed = new Subject();
     openDialog.mockReset();
-    openDialog.mockImplementation(() => ({ closed: dialogClosed }));
     byColumn.set(new Map());
     moveTicket.mockReset();
     renameColumn.mockReset();
@@ -161,45 +155,6 @@ describe('BoardColumn', () => {
     });
   });
 
-  describe('move', () => {
-    function arrow(direction: 'links' | 'rechts'): HTMLButtonElement {
-      return element.querySelector(
-        `button[aria-label="Spalte To Do nach ${direction} verschieben"]`,
-      )!;
-    }
-
-    it('disables the arrow towards the edge of the board', async () => {
-      fixture.componentRef.setInput('isFirst', true);
-      await fixture.whenStable();
-
-      expect(arrow('links').disabled).toBe(true);
-      expect(arrow('rechts').disabled).toBe(false);
-    });
-
-    it('asks the page to move it one place and keeps the focus on the arrow', async () => {
-      const moveBy = vi.fn();
-      fixture.componentInstance.moveBy.subscribe(moveBy);
-
-      arrow('rechts').click();
-      await fixture.whenStable();
-
-      expect(moveBy).toHaveBeenCalledWith(1);
-      expect(document.activeElement).toBe(arrow('rechts'));
-    });
-
-    it('moves the focus to the other arrow when the edge is reached', async () => {
-      // Simulate the page: after the move the column is the last one.
-      fixture.componentInstance.moveBy.subscribe(() =>
-        fixture.componentRef.setInput('isLast', true),
-      );
-
-      arrow('rechts').click();
-      await fixture.whenStable();
-
-      expect(document.activeElement).toBe(arrow('links'));
-    });
-  });
-
   describe('delete', () => {
     it('asks first and focuses the harmless choice', async () => {
       await click('Löschen');
@@ -209,16 +164,13 @@ describe('BoardColumn', () => {
       expect(deleteColumn).not.toHaveBeenCalled();
     });
 
-    it('deletes after confirming and tells the page', async () => {
+    it('deletes after confirming', async () => {
       deleteColumn.mockResolvedValue(undefined);
-      const deleted = vi.fn();
-      fixture.componentInstance.deleted.subscribe(deleted);
       await click('Löschen');
 
       await click('Löschen'); // the confirm button
 
       expect(deleteColumn).toHaveBeenCalledWith(10);
-      expect(deleted).toHaveBeenCalled();
     });
 
     it('keeps the column when cancelled', async () => {
@@ -230,11 +182,9 @@ describe('BoardColumn', () => {
       expect(document.activeElement).toBe(button('Löschen'));
     });
 
-    it('cannot be cancelled while the delete is running, so its result still arrives', async () => {
-      let finish!: () => void;
-      deleteColumn.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
-      const deleted = vi.fn();
-      fixture.componentInstance.deleted.subscribe(deleted);
+    it('cannot be cancelled while the delete is running, so a failure still arrives', async () => {
+      let fail!: (error: unknown) => void;
+      deleteColumn.mockReturnValue(new Promise<void>((_resolve, reject) => (fail = reject)));
       await click('Löschen');
       await click('Löschen'); // the confirm button
 
@@ -243,10 +193,14 @@ describe('BoardColumn', () => {
         .querySelector('[role=group]')!
         .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await fixture.whenStable();
-      finish();
+      fail(new HttpErrorResponse({ status: 504 }));
+      // The rejection travels through a few promises before the column shows it.
+      await new Promise((resolve) => setTimeout(resolve));
       await fixture.whenStable();
 
-      expect(deleted).toHaveBeenCalled();
+      expect(element.querySelector('[role=alert]')?.textContent).toContain(
+        'Der Server ist nicht erreichbar',
+      );
     });
 
     it('explains that a column with tickets cannot be deleted', async () => {
@@ -292,84 +246,24 @@ describe('BoardColumn', () => {
 
   describe('moving tickets', () => {
     const slow: Ticket = { ...crash, id: 31, title: 'Slow', position: 1 };
-    let announce: MockInstance<LiveAnnouncer['announce']>;
 
     beforeEach(async () => {
-      announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();
       byColumn.set(new Map([[10, [crash, slow]]]));
       await fixture.whenStable();
     });
 
-    function arrow(title: string, direction: string): HTMLButtonElement {
-      return element.querySelector(
-        `button[aria-label="Ticket ${title} ${direction} verschieben"]`,
-      )!;
+    // jsdom cannot drag with a mouse, so fire the event the CDK emits after a drop.
+    async function drop(ticket: Ticket, currentIndex: number) {
+      fixture.debugElement
+        .query(By.directive(CdkDropList))
+        .triggerEventHandler('cdkDropListDropped', { item: { data: ticket }, currentIndex });
+      await fixture.whenStable();
     }
-
-    it('enables only the arrows that lead somewhere', async () => {
-      fixture.componentRef.setInput('isFirst', true);
-      await fixture.whenStable();
-
-      expect(arrow('Crash', 'nach oben').disabled).toBe(true);
-      expect(arrow('Crash', 'nach unten').disabled).toBe(false);
-      expect(arrow('Slow', 'nach unten').disabled).toBe(true);
-      expect(arrow('Crash', 'in die linke Spalte').disabled).toBe(true);
-      expect(arrow('Crash', 'in die rechte Spalte').disabled).toBe(false);
-    });
-
-    it('moves a ticket down and announces its new place', async () => {
-      moveTicket.mockResolvedValue(undefined);
-
-      arrow('Crash', 'nach unten').click();
-      await fixture.whenStable();
-
-      expect(moveTicket).toHaveBeenCalledWith(30, 10, 1);
-      expect(announce).toHaveBeenCalledWith(
-        'Ticket „Crash“ ist jetzt in Spalte „To Do“ an Position 2 von 2.',
-      );
-    });
-
-    it('keeps the focus on the moved ticket, on another arrow when this one is disabled', async () => {
-      // Simulate the service: the list changes at once.
-      moveTicket.mockImplementation(async () =>
-        byColumn.set(
-          new Map([
-            [
-              10,
-              [
-                { ...slow, position: 0 },
-                { ...crash, position: 1 },
-              ],
-            ],
-          ]),
-        ),
-      );
-
-      arrow('Crash', 'nach unten').click();
-      await fixture.whenStable();
-
-      // Crash is at the bottom now, so "down" is disabled and "up" gets the focus.
-      expect(document.activeElement).toBe(arrow('Crash', 'nach oben'));
-    });
-
-    it('moves a ticket into the next column at the same height or its bottom', async () => {
-      moveTicket.mockResolvedValue(undefined);
-
-      arrow('Slow', 'in die rechte Spalte').click();
-      await fixture.whenStable();
-
-      // "Done" is empty, so position 1 becomes 0.
-      expect(moveTicket).toHaveBeenCalledWith(31, 11, 0);
-    });
 
     it('moves a dropped ticket to the drop place', async () => {
       moveTicket.mockResolvedValue(undefined);
 
-      // jsdom cannot drag with a mouse, so fire the event the CDK emits after a drop.
-      fixture.debugElement
-        .query(By.directive(CdkDropList))
-        .triggerEventHandler('cdkDropListDropped', { item: { data: slow }, currentIndex: 0 });
-      await fixture.whenStable();
+      await drop(slow, 0);
 
       expect(moveTicket).toHaveBeenCalledWith(31, 10, 0);
     });
@@ -377,8 +271,7 @@ describe('BoardColumn', () => {
     it('says so when saving the move fails', async () => {
       moveTicket.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
 
-      arrow('Crash', 'nach unten').click();
-      await fixture.whenStable();
+      await drop(crash, 1);
 
       expect(element.querySelector('[role=alert]')?.textContent).toContain(
         'Das Ticket konnte nicht verschoben werden.',
@@ -399,16 +292,6 @@ describe('BoardColumn', () => {
         data: { ticketId: 30 },
         ariaLabelledBy: 'ticket-dialog-title',
       });
-    });
-
-    it('focuses the add-ticket button after the ticket was deleted in the dialog', async () => {
-      await click('Crash');
-
-      byColumn.set(new Map());
-      dialogClosed.next('deleted');
-      await fixture.whenStable();
-
-      expect(document.activeElement?.textContent?.trim()).toBe('+ Ticket hinzufügen');
     });
   });
 });

@@ -53,7 +53,7 @@ describe('SettingsBar', () => {
     expect(panel().hidden).toBe(true);
   });
 
-  it('puts the focus on the panel heading after a type was deleted', async () => {
+  it('deletes a type from the panel', async () => {
     deleteType.mockResolvedValue(undefined);
     toggle().click();
     await fixture.whenStable();
@@ -62,6 +62,5 @@ describe('SettingsBar', () => {
     await fixture.whenStable();
 
     expect(deleteType).toHaveBeenCalledWith(1);
-    expect(document.activeElement?.id).toBe('board-settings-heading');
   });
 });

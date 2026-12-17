@@ -126,7 +126,7 @@ describe('TicketDialog', () => {
     expect(element.textContent).toContain('Die Eingaben sind ungültig.');
   });
 
-  it('asks before deleting and closes with "deleted"', async () => {
+  it('asks before deleting and closes after the delete', async () => {
     deleteTicket.mockImplementation(async () => tickets.set([]));
     await click('Löschen');
     expect(element.textContent).toContain('Ticket „Crash“ wirklich löschen?');
@@ -135,7 +135,7 @@ describe('TicketDialog', () => {
     await click('Löschen');
 
     expect(deleteTicket).toHaveBeenCalledWith(30);
-    expect(close).toHaveBeenCalledWith('deleted');
+    expect(close).toHaveBeenCalled();
   });
 
   it('closes when the ticket disappears from the board', async () => {

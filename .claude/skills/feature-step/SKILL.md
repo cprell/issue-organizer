@@ -65,7 +65,7 @@ Run what applies, and fix what fails before reporting:
 - If the step changes how the running app behaves (new endpoints, the proxy, startup config), start it and try it with `curl`: `docker compose up -d`, then the backend with `./mvnw spring-boot:run`, and `npx ng serve` for the frontend. Delete any test data you create.
 - Stop every process you started. On Windows, stopping the Maven or npm command leaves the Java or Node process running: find the process listening on port 8080 or 4200, check from its command line that it is the one you started, and stop it.
 
-Be honest about what was not checked, for example real mouse drag and drop or an AXE run. The user decides whether that matters.
+Be honest about what was not checked, for example real mouse drag and drop or the look in a browser. The user decides whether that matters.
 
 ### 5. Update the records
 

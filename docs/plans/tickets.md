@@ -23,8 +23,9 @@ Branch: `feature/tickets`, created from `develop` before step 1.
 - **Content is plain text** (up to 10 000 characters), title up to 200. Markdown can come later.
 - **Backend package `de.chrisp.backend.ticket`** with the usual sub-packages, holding both tickets and ticket types (separate services `TicketTypeService` and `TicketService`).
 - **Frontend:** `TicketService` and `TicketTypeService` in `board/data/`. Components: `type-legend/` and `settings-bar/` (with `type-settings-row/`, `add-type-form/`) under `board/`; `ticket-card/`, `add-ticket-form/` and `ticket-dialog/` under `board-column/`, the only parent using them; `shared/type-label/` is used by legend, settings, card and dialog. Moves optimistic, like columns.
-- **Mouse and keyboard moves:** each column's ticket list is a CDK drop list connected to the others by id (not `cdkDropListGroup`, which would also connect the column list). Each card has four arrow buttons: up/down inside the column, left/right into the next column at the same height, or at its bottom. After a move the column finds the card's arrow again by element id, because the card may now live in another column.
-- **Details in a CDK Dialog** (`@angular/cdk/dialog`): it traps the focus, closes on Escape and gives the focus back. The column opens it, not the card: after a delete the card is gone, and the column puts the focus on its "add ticket" button.
+- **Moves by drag and drop:** each column's ticket list is a CDK drop list connected to the others by id (not `cdkDropListGroup`, which would also connect the column list).
+- **Accessibility reduced after the feature** (the app has a single user): the arrow buttons on cards and columns, the `LiveAnnouncer` announcements and the focus handling after moves and deletes were removed again. Rules for new work are in `frontend/CLAUDE.md`.
+- **Details in a CDK Dialog** (`@angular/cdk/dialog`): it traps the focus, closes on Escape and gives the focus back. The column opens it.
 - **Deleting a type needs no confirmation**: an unused type is quick to recreate, and a used one cannot be deleted (409).
 - **`BoardColumnService` uses `TicketRepository`** to refuse deleting a column with tickets. The packages depend on each other's `domain` only (ticket.domain -> board.domain, board.service -> ticket.domain), so there is no cycle between layers.
 - **Also added:** `GET /api/ticket-types/{typeId}` and `GET /api/tickets/{ticketId}`, the targets of the `Location` headers.
@@ -50,7 +51,6 @@ A type is `{ id, boardId, name, color }`, a ticket `{ id, columnId, typeId, titl
 ## Not checked
 
 - Real mouse drag and drop (jsdom cannot drag; the tests fire the CDK drop event) and the look in a browser.
-- An AXE run.
 - `npm test` sometimes fails at start with "Vitest failed to find the runner" for all files; the next run passes. Not caused by this feature's code.
 
 ## Steps

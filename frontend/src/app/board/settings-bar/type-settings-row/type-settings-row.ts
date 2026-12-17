@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { TicketType } from '../../data/ticket-type';
 import { TicketTypeService } from '../../data/ticket-type-service';
@@ -17,9 +17,6 @@ export class TypeSettingsRow {
   private readonly service = inject(TicketTypeService);
 
   readonly type = input.required<TicketType>();
-
-  /** Emitted after the type was deleted, so the panel can move the focus elsewhere. */
-  readonly deleted = output<void>();
 
   protected readonly colorOptions = COLOR_OPTIONS;
   protected readonly idPrefix = computed(() => `type-${this.type().id}`);
@@ -75,7 +72,6 @@ export class TypeSettingsRow {
     this.deleting.set(true);
     try {
       await this.service.deleteType(this.type().id);
-      this.deleted.emit();
     } catch (error) {
       this.deleteError.set(
         error instanceof HttpErrorResponse && error.status === 409

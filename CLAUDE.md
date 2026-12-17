@@ -95,10 +95,10 @@ Backend:
 
 Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`, `settings-bar/`, `type-legend/`; child components used by only one parent sit in its folder), `data/` for the services and models, `shared/` for code used by several components (`type-label/`, `type-colors.ts`, form schemas and error texts).
 - `BoardService`, `TicketTypeService` and `TicketService` each hold their list for the current board in an `httpResource` and update it locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved state. `TicketService.byColumn` groups the tickets per column.
-- `BoardPage` (route `/board`, lazy loaded) shows the `SettingsBar` (legend and a collapsible panel to manage ticket types) and the columns as a horizontal CDK drop list. `BoardColumn` shows one column: its buttons, its tickets as a CDK drop list connected by id to the other columns' lists, `TicketCard`s with arrow buttons for keyboard moves, `AddTicketForm`, and opens `TicketDialog` (CDK Dialog) to view, edit or delete a ticket. Forms use Signal Forms.
+- `BoardPage` (route `/board`, lazy loaded) shows the `SettingsBar` (legend and a collapsible panel to manage ticket types) and the columns as a horizontal CDK drop list. `BoardColumn` shows one column: its rename and delete buttons, its tickets as a CDK drop list connected by id to the other columns' lists, `AddTicketForm`, and opens `TicketDialog` (CDK Dialog) to view, edit or delete a ticket. Forms use Signal Forms.
 - Type colors come from a fixed palette; `type-colors.ts` writes every Tailwind class out in full (Tailwind finds classes by scanning the source). A type is always shown with its name, never by color alone.
 - The UI text is German, code and comments are English. Error messages come from the HTTP status, not from the backend's English `detail`.
-- Every action works with the keyboard (arrow buttons next to every draggable column and ticket), moves are announced with `LiveAnnouncer`, and focus is put back deliberately after an element disappears or moves.
+- Accessibility is kept to cheap basics (semantic HTML, labels, visible focus, keyboard-friendly forms and dialogs), see `frontend/CLAUDE.md`. Columns and tickets are moved by mouse only.
 - Tests use `HttpTestingController` for HTTP, or stand-in services (and a stand-in `Dialog`) for components.
 
 ## Working with the owner

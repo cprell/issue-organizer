@@ -22,9 +22,6 @@ export interface TicketDialogData {
   ticketId: number;
 }
 
-/** How the dialog was closed; undefined for Escape, the backdrop or "Schließen". */
-export type TicketDialogResult = 'deleted' | undefined;
-
 type Mode = 'view' | 'edit' | 'confirmingDelete';
 
 /**
@@ -42,7 +39,7 @@ type Mode = 'view' | 'edit' | 'confirmingDelete';
 })
 export class TicketDialog {
   private readonly data = inject<TicketDialogData>(DIALOG_DATA);
-  private readonly dialogRef = inject<DialogRef<TicketDialogResult>>(DialogRef);
+  private readonly dialogRef = inject(DialogRef);
   private readonly ticketService = inject(TicketService);
   private readonly injector = inject(Injector);
 
@@ -141,7 +138,7 @@ export class TicketDialog {
     this.deleting.set(true);
     try {
       await this.ticketService.deleteTicket(this.data.ticketId);
-      this.dialogRef.close('deleted');
+      this.dialogRef.close();
     } catch (error) {
       this.deleteError.set(ticketErrorMessage(error, 'Das Ticket konnte nicht gelöscht werden.'));
       this.deleting.set(false);

@@ -88,9 +88,4 @@ export class AddTicketForm {
     this.isOpen.set(false);
     afterNextRender(() => this.openButton()?.nativeElement.focus(), { injector: this.injector });
   }
-
-  /** Lets the column put the focus here, e.g. after one of its tickets was deleted. */
-  focus(): void {
-    (this.openButton() ?? this.titleInput())?.nativeElement.focus();
-  }
 }

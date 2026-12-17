@@ -20,18 +20,11 @@
     [hidden]="!open()"
     class="flex flex-col gap-3 border-t border-slate-300 p-3"
   >
-    <h2
-      #heading
-      id="board-settings-heading"
-      tabindex="-1"
-      class="font-semibold text-slate-900 focus:outline-none"
-    >
-      Ticket-Typen
-    </h2>
+    <h2 id="board-settings-heading" class="font-semibold text-slate-900">Ticket-Typen</h2>
     @if (types.value().length > 0) {
       <ul class="flex flex-col gap-2">
         @for (type of types.value(); track type.id) {
-          <li><app-type-settings-row [type]="type" (deleted)="focusHeading()" /></li>
+          <li><app-type-settings-row [type]="type" /></li>
         }
       </ul>
     }

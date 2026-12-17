@@ -1,5 +1,5 @@
 <div class="p-6">
-  <h1 #heading tabindex="-1" class="mb-4 text-2xl font-bold focus:outline-none">Board</h1>
+  <h1 class="mb-4 text-2xl font-bold">Board</h1>
   <app-settings-bar />
 
   @if (columns.error()) {
@@ -48,15 +48,9 @@
           class="flex items-start gap-4"
           aria-label="Spalten"
         >
-          @for (column of columns.value(); track column.id; let first = $first, last = $last) {
+          @for (column of columns.value(); track column.id) {
             <li cdkDrag>
-              <app-board-column
-                [column]="column"
-                [isFirst]="first"
-                [isLast]="last"
-                (moveBy)="move(column, $event)"
-                (deleted)="focusHeading()"
-              />
+              <app-board-column [column]="column" />
             </li>
           }
         </ol>

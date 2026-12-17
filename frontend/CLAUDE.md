@@ -17,10 +17,14 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use `NgOptimizedImage` for all static images.
   - `NgOptimizedImage` does not work for inline base64 images.
 
-## Accessibility Requirements
+## Accessibility
 
-- It MUST pass all AXE checks.
-- It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+The app has a single user, so accessibility is kept to cheap basics that also make keyboard use pleasant. Do not add more unless asked.
+
+- Use semantic HTML: `<button>` for actions, `<label>` for every form field, headings in order.
+- Keep a visible focus style and readable contrast; never show information by color alone.
+- Forms and dialogs work with the keyboard (Enter submits, Escape cancels).
+- Not required: AXE checks, keyboard alternatives to drag and drop, `LiveAnnouncer` announcements, or moving the focus after an element moves or is deleted.
 
 ## Components
 
