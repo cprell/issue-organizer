@@ -74,9 +74,19 @@ Frontend (`frontend/src/app/board/`):
 - Every action works with the keyboard (move buttons next to the drag handle), and focus is put back deliberately after an element disappears or moves.
 - Tests use `HttpTestingController` for HTTP, or a stand-in `BoardService` for components.
 
+## Working with the owner
+
+This is a learning project. The owner builds it to learn Java and Spring Boot, Angular, databases, and working with a coding agent (including writing skills). Their understanding of the code matters more than speed.
+
+- Talk to the owner in German. Write code, comments, commit messages and docs in English.
+- Explain each design decision briefly: why, and what the alternative would have been. Keep explanations compact; details belong in code comments.
+- Plan before coding anything larger than a small fix, and ask about decisions that are the owner's to make, each with a recommendation.
+- Keep changes small enough to read in one sitting. The owner reviews and commits; do not commit unless asked.
+- The owner works on several machines. Anything a future session needs (conventions, plans, preferences) belongs in the repo: this file, `docs/plans/`, `.claude/skills/`. Local agent memory does not travel between machines.
+
 ## Working on features
 
-Features are planned in `docs/plans/<feature>.md` and built one step at a time with the project skill `/feature-step` (`.claude/skills/feature-step/SKILL.md`): one layer per step with its tests, a full check, then a stop so the user can review and commit.
+Features are planned in `docs/plans/<feature>.md` and built one step at a time with the project skill `/feature-step` (`.claude/skills/feature-step/SKILL.md`): one layer per step with its tests, a full check, then a stop so the owner can review and commit.
 
 ## Git related
 - When creating a pullrequest refer to develop branch
