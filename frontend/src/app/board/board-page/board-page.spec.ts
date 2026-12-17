@@ -26,15 +26,24 @@ describe('BoardPage', () => {
 
   afterEach(() => http.verify());
 
+  /** Types and tickets are loaded too; these tests are about the columns, so none come back. */
+  function flushTypes() {
+    http.match('/api/boards/1/ticket-types').forEach((request) => request.flush([]));
+    http.match('/api/boards/1/tickets').forEach((request) => request.flush([]));
+  }
+
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
   function headings(): string[] {
-    return [...fixture.nativeElement.querySelectorAll('h2')].map((h) => h.textContent.trim());
+    return [...fixture.nativeElement.querySelectorAll('app-board-column h2')].map((h) =>
+      h.textContent.trim(),
+    );
   }
 
   async function loadColumns(columns: Column[]) {
+    flushTypes();
     http.expectOne('/api/boards/1/columns').flush(columns);
     await fixture.whenStable();
   }
@@ -53,6 +62,7 @@ describe('BoardPage', () => {
   });
 
   it('shows an alert with a retry button when loading fails', async () => {
+    flushTypes();
     http
       .expectOne('/api/boards/1/columns')
       .flush(null, { status: 504, statusText: 'Gateway Timeout' });

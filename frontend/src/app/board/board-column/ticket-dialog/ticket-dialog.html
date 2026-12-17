@@ -1,0 +1,136 @@
+@if (ticket(); as ticket) {
+  @if (mode() === 'edit') {
+    <h2 id="ticket-dialog-title" class="text-lg font-semibold">Ticket bearbeiten</h2>
+    <form [formRoot]="editForm" class="flex flex-col gap-2">
+      <label for="ticket-dialog-edit-title" class="text-sm font-medium">Titel</label>
+      <input
+        #titleInput
+        id="ticket-dialog-edit-title"
+        type="text"
+        autocomplete="off"
+        [formField]="editForm.title"
+        [attr.aria-invalid]="!!titleError()"
+        aria-describedby="ticket-dialog-title-error"
+        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+      />
+      <p id="ticket-dialog-title-error" class="text-sm text-red-700" aria-live="polite">
+        {{ titleError() }}
+      </p>
+
+      <label for="ticket-dialog-edit-type" class="text-sm font-medium">Typ</label>
+      <select
+        id="ticket-dialog-edit-type"
+        [formField]="editForm.typeId"
+        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+      >
+        @for (type of types.value(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+
+      <label for="ticket-dialog-edit-content" class="text-sm font-medium">Inhalt</label>
+      <textarea
+        id="ticket-dialog-edit-content"
+        rows="10"
+        [formField]="editForm.content"
+        [attr.aria-invalid]="!!contentError()"
+        aria-describedby="ticket-dialog-content-error"
+        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+      ></textarea>
+      <p id="ticket-dialog-content-error" class="text-sm text-red-700" aria-live="polite">
+        {{ contentError() }}
+      </p>
+
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          [disabled]="editForm().submitting()"
+          class="rounded bg-blue-700 px-3 py-1 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+        >
+          Speichern
+        </button>
+        <button
+          type="button"
+          (click)="cancelEditing()"
+          class="rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="flex flex-col gap-2">
+      <h2 id="ticket-dialog-title" class="text-lg font-semibold break-words">
+        {{ ticket.title }}
+      </h2>
+      @if (type(); as ticketType) {
+        <div><app-type-label [type]="ticketType" /></div>
+      }
+    </div>
+
+    @if (ticket.content) {
+      <p class="break-words whitespace-pre-wrap text-slate-800">{{ ticket.content }}</p>
+    } @else {
+      <p class="text-slate-600">Kein Inhalt.</p>
+    }
+
+    @if (deleteError()) {
+      <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
+    }
+
+    @if (mode() === 'confirmingDelete') {
+      <div
+        role="group"
+        aria-labelledby="ticket-dialog-confirm"
+        class="flex flex-col gap-2 rounded border border-red-700 p-3"
+      >
+        <p id="ticket-dialog-confirm">Ticket „{{ ticket.title }}“ wirklich löschen?</p>
+        <div class="flex gap-2">
+          <button
+            #keepButton
+            type="button"
+            [disabled]="deleting()"
+            (click)="cancelDelete()"
+            class="rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            [disabled]="deleting()"
+            (click)="confirmDelete()"
+            class="rounded bg-red-700 px-3 py-1 font-medium text-white hover:bg-red-800 focus:outline-2 focus:outline-offset-2 focus:outline-red-700 disabled:opacity-60"
+          >
+            Löschen
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="flex gap-2">
+        <button
+          #editButton
+          type="button"
+          (click)="startEditing()"
+          class="rounded bg-blue-700 px-3 py-1 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        >
+          Bearbeiten
+        </button>
+        <button
+          #deleteButton
+          type="button"
+          (click)="askToDelete()"
+          class="rounded px-3 py-1 font-medium text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+        >
+          Löschen
+        </button>
+        <button
+          type="button"
+          (click)="close()"
+          class="ml-auto rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        >
+          Schließen
+        </button>
+      </div>
+    }
+  }
+}

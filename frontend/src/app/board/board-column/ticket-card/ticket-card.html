@@ -1,0 +1,41 @@
+<article
+  class="flex flex-col gap-2 rounded border border-l-4 border-slate-300 p-2 text-slate-900 shadow-sm"
+  [class]="cardClass()"
+  [attr.aria-labelledby]="'ticket-' + ticket().id + '-title'"
+>
+  <h3 [id]="'ticket-' + ticket().id + '-title'" class="font-medium break-words">
+    <!-- The title opens the details; its name is the title, so the card reads naturally. -->
+    <button
+      type="button"
+      (click)="openDetails.emit()"
+      aria-haspopup="dialog"
+      class="text-left hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+    >
+      {{ ticket().title }}
+    </button>
+  </h3>
+  @if (type(); as ticketType) {
+    <div><app-type-label [type]="ticketType" /></div>
+  }
+  @if (ticket().content) {
+    <p class="line-clamp-3 text-sm break-words whitespace-pre-line text-slate-700">
+      {{ ticket().content }}
+    </p>
+  }
+  <!-- Keyboard alternative to dragging. The ids let the column find a button again after the
+       card moved to another column and was rendered anew. -->
+  <div class="flex gap-1">
+    @for (button of moveButtons(); track button.direction) {
+      <button
+        type="button"
+        [id]="'ticket-' + ticket().id + '-move-' + button.direction"
+        [disabled]="!button.enabled"
+        (click)="moveTo.emit(button.direction)"
+        [attr.aria-label]="button.label"
+        class="rounded px-1.5 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
+      >
+        {{ button.symbol }}
+      </button>
+    }
+  </div>
+</article>

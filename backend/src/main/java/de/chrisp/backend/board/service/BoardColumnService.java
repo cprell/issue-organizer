@@ -5,10 +5,12 @@ import de.chrisp.backend.board.domain.BoardColumn;
 import de.chrisp.backend.board.domain.BoardColumnRepository;
 import de.chrisp.backend.board.domain.BoardRepository;
 import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotEmptyException;
 import de.chrisp.backend.board.exception.ColumnNotFoundException;
 import de.chrisp.backend.board.exception.DuplicateColumnNameException;
 import de.chrisp.backend.board.exception.InvalidColumnNameException;
 import de.chrisp.backend.board.exception.InvalidColumnOrderException;
+import de.chrisp.backend.ticket.domain.TicketRepository;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -33,10 +35,15 @@ public class BoardColumnService {
 
 	private final BoardRepository boards;
 	private final BoardColumnRepository columns;
+	// Only to refuse deleting a column with tickets. The ticket package depends on board.domain,
+	// this on ticket.domain; the domain packages themselves stay free of each other's services.
+	private final TicketRepository tickets;
 
-	public BoardColumnService(BoardRepository boards, BoardColumnRepository columns) {
+	public BoardColumnService(
+			BoardRepository boards, BoardColumnRepository columns, TicketRepository tickets) {
 		this.boards = boards;
 		this.columns = columns;
+		this.tickets = tickets;
 	}
 
 	@Transactional(readOnly = true)
@@ -73,9 +80,12 @@ public class BoardColumnService {
 		return column;
 	}
 
-	/** Deletes a column and closes the gap it leaves. */
+	/** Deletes an empty column and closes the gap it leaves. Its tickets must be moved first. */
 	public void deleteColumn(long columnId) {
 		BoardColumn column = requireColumn(columnId);
+		if (tickets.existsByColumnId(columnId)) {
+			throw new ColumnNotEmptyException(column.getName());
+		}
 		List<BoardColumn> remaining =
 				new ArrayList<>(columns.findByBoardIdOrderByPositionAsc(column.getBoard().getId()));
 		remaining.remove(column);

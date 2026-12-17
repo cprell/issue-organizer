@@ -1,0 +1,20 @@
+<div class="flex flex-wrap items-center gap-2">
+  <span id="type-legend-label" class="text-sm font-medium text-slate-700">Legende:</span>
+  @if (types.error()) {
+    <span class="text-sm text-red-700">Die Ticket-Typen konnten nicht geladen werden.</span>
+  } @else if (types.value().length === 0) {
+    <span class="text-sm text-slate-600">
+      @if (types.isLoading()) {
+        Typen werden geladen …
+      } @else {
+        Noch keine Ticket-Typen.
+      }
+    </span>
+  } @else {
+    <ul aria-labelledby="type-legend-label" class="flex flex-wrap gap-2">
+      @for (type of types.value(); track type.id) {
+        <li><app-type-label [type]="type" /></li>
+      }
+    </ul>
+  }
+</div>

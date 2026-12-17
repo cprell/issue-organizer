@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   ElementRef,
@@ -54,7 +55,12 @@ export class ColumnDeleteConfirm {
       await this.board.deleteColumn(this.column().id);
       this.deleted.emit();
     } catch (error) {
-      this.failed.emit(columnErrorMessage(error, 'Die Spalte konnte nicht gelöscht werden.'));
+      this.failed.emit(
+        // On delete, 409 means the column still has tickets, not a name clash.
+        error instanceof HttpErrorResponse && error.status === 409
+          ? 'Die Spalte enthält noch Tickets. Verschiebe oder lösche sie zuerst.'
+          : columnErrorMessage(error, 'Die Spalte konnte nicht gelöscht werden.'),
+      );
     } finally {
       this.deleting.set(false);
     }

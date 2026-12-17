@@ -77,5 +77,37 @@
     <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
   }
 
-  <p class="text-sm text-slate-600">Noch keine Tickets</p>
+  @if (ticketError()) {
+    <p role="alert" class="text-sm text-red-700">{{ ticketError() }}</p>
+  }
+
+  @if (tickets().length === 0) {
+    <p class="text-sm text-slate-600">Noch keine Tickets</p>
+  }
+  <!-- Always rendered, also when empty, so tickets can be dropped into an empty column. -->
+  <ul
+    cdkDropList
+    [id]="ticketListId()"
+    [cdkDropListData]="column().id"
+    [cdkDropListConnectedTo]="otherTicketLists()"
+    (cdkDropListDropped)="dropTicket($event)"
+    class="flex min-h-8 flex-col gap-2"
+    [attr.aria-label]="'Tickets in ' + column().name"
+  >
+    @for (ticket of tickets(); track ticket.id; let first = $first, last = $last) {
+      <li cdkDrag [cdkDragData]="ticket">
+        <app-ticket-card
+          [ticket]="ticket"
+          [canMoveUp]="!first"
+          [canMoveDown]="!last"
+          [canMoveLeft]="!isFirst()"
+          [canMoveRight]="!isLast()"
+          (moveTo)="moveTicket(ticket, $event)"
+          (openDetails)="openTicket(ticket)"
+        />
+      </li>
+    }
+  </ul>
+
+  <app-add-ticket-form #addTicketForm [column]="column()" />
 </section>

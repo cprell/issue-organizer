@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Backdrop and positioning for the CDK dialog (ticket details). */
+@import '@angular/cdk/overlay-prebuilt.css';
 
 /* Drag & drop of board columns (Angular CDK adds these classes while dragging). */
 .cdk-drag-preview {

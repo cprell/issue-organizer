@@ -5,11 +5,13 @@ import { AddColumnForm } from '../add-column-form/add-column-form';
 import { BoardColumn } from '../board-column/board-column';
 import { BoardService } from '../data/board-service';
 import { Column } from '../data/column';
+import { TicketService } from '../data/ticket-service';
+import { SettingsBar } from '../settings-bar/settings-bar';
 
 /** The board: its columns from left to right, followed by the form for a new column. */
 @Component({
   selector: 'app-board-page',
-  imports: [AddColumnForm, BoardColumn, CdkDrag, CdkDropList],
+  imports: [AddColumnForm, BoardColumn, CdkDrag, CdkDropList, SettingsBar],
   templateUrl: './board-page.html',
 })
 export class BoardPage {
@@ -17,6 +19,7 @@ export class BoardPage {
   private readonly announcer = inject(LiveAnnouncer);
 
   protected readonly columns = this.board.columns;
+  protected readonly tickets = inject(TicketService).tickets;
   protected readonly moveError = signal<string | undefined>(undefined);
 
   private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
