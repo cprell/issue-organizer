@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`gamedev-organizer` is a monorepo with a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. Both apps are fresh scaffolds: there are no domain features, REST endpoints or database migrations yet.
+`gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. The first feature is the board's columns: create, rename, delete and reorder. Tickets come next and will belong to a column.
 
 Layout:
 - `backend/`: Spring Boot 4.2, Java 25, Maven (wrapper included). Package `de.chrisp.backend`. Uses Spring Web MVC, Spring Data JPA, Flyway and Bean Validation.
@@ -28,8 +28,8 @@ Frontend (run in `frontend/`, after `npm install`):
 - Dev server: `npm start` (http://localhost:4200)
 - Build: `npm run build` (output in `dist/`)
 - Lint: `npm run lint`
-- All tests: `npm test`
-- One spec file: `npx ng test --include src/app/app.spec.ts`
+- All tests: `npm test` (watches for changes; add `-- --watch=false` for a single run)
+- One spec file: `npx ng test --include src/app/board/board-service.spec.ts`
 - Format: `npx prettier --write .` (100-character lines, single quotes)
 
 ## How the services connect
@@ -42,7 +42,37 @@ Frontend (run in `frontend/`, after `npm install`):
 
 Database schema: Hibernate runs with `ddl-auto: validate`, so it never creates or changes tables. Every schema change needs a Flyway migration in `backend/src/main/resources/db/migration/` (named `V1__description.sql`, `V2__...`). Each JPA entity must match the tables those migrations create, or the backend fails at startup.
 
-There is no API contract between frontend and backend yet. When you add the first endpoints, document the base path (for example `/api`) and how the frontend reaches the backend in development (an Angular dev proxy or CORS) here.
+## API
+
+All endpoints live under `/api`. Bodies are JSON; errors are RFC 9457 problem details (`application/problem+json`) from `backend/src/main/java/de/chrisp/backend/web/ApiExceptionHandler.java`. Validation errors (400) add `errors`, a map of field name to message.
+
+| Method | Path | Body | Success |
+|---|---|---|---|
+| GET | `/api/boards/{boardId}/columns` | – | 200, columns ordered by position |
+| POST | `/api/boards/{boardId}/columns` | `{ "name" }` | 201 with `Location`, column appended at the end |
+| PUT | `/api/boards/{boardId}/columns/order` | `{ "columnIds": [...] }`, every column of the board exactly once | 200, columns in the new order |
+| GET | `/api/columns/{columnId}` | – | 200 |
+| PATCH | `/api/columns/{columnId}` | `{ "name" }` | 200 |
+| DELETE | `/api/columns/{columnId}` | – | 204 |
+
+A column is `{ id, boardId, name, position }`. Errors: 404 unknown board or column, 400 invalid name or incomplete order, 409 name already used on the board (case-insensitive) or a database constraint hit by a concurrent change. There is one board (id 1), created by the first migration; boards cannot be managed through the API yet.
+
+## Code structure and conventions
+
+Backend:
+- Packages by feature: everything for boards and columns (entities, repositories, service, controller, DTOs, exceptions) is in `de.chrisp.backend.board`. Cross-cutting web code is in `de.chrisp.backend.web`.
+- Controllers take and return Java records (DTOs), never entities. Services hold the logic and the transactions (`@Transactional`) and throw their own exceptions, which `ApiExceptionHandler` maps to status codes. `spring.jpa.open-in-view` is off, so load what a response needs inside the service.
+- Entities have no setters; they change through methods such as `rename` and `moveTo`, and Hibernate saves the change at commit.
+- Column positions are 0, 1, 2, ... without gaps. Every change renumbers the board's columns. The unique constraint on `(board_id, position)` is `DEFERRABLE INITIALLY DEFERRED`, so it is checked at commit and a reorder may hold duplicates in between. A test of this must commit: `@DataJpaTest` rolls back and never checks it.
+- Never edit a migration that is committed: Flyway stores a checksum and refuses to start. Add `V2__...` instead. Locally, `docker compose down -v` resets the database.
+- Tests: Mockito unit tests for services, `@WebMvcTest` for controllers, `@DataJpaTest` and `@SpringBootTest` with Testcontainers for database behaviour.
+
+Frontend (`frontend/src/app/board/`):
+- `BoardService` holds the columns of the current board in an `httpResource` and offers create, rename, move and delete. It updates the loaded list locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved order.
+- `BoardPage` (route `/board`, lazy loaded) shows the columns as a CDK drop list; `BoardColumn` shows one column with rename, delete and move buttons; `AddColumnForm` creates columns. Forms use Signal Forms; shared validation and error texts are in `column-name.ts`.
+- The UI text is German, code and comments are English. Error messages come from the HTTP status, not from the backend's English `detail`.
+- Every action works with the keyboard (move buttons next to the drag handle), and focus is put back deliberately after an element disappears or moves.
+- Tests use `HttpTestingController` for HTTP, or a stand-in `BoardService` for components.
 
 ## Git related
 - When creating a pullrequest refer to develop branch
