@@ -193,6 +193,25 @@ describe('BoardColumn', () => {
       expect(document.activeElement).toBe(button('Löschen'));
     });
 
+    it('cannot be cancelled while the delete is running, so its result still arrives', async () => {
+      let finish!: () => void;
+      deleteColumn.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+      const deleted = vi.fn();
+      fixture.componentInstance.deleted.subscribe(deleted);
+      await click('Löschen');
+      await click('Löschen'); // the confirm button
+
+      expect(button('Abbrechen').disabled).toBe(true);
+      element
+        .querySelector('[role=group]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      finish();
+      await fixture.whenStable();
+
+      expect(deleted).toHaveBeenCalled();
+    });
+
     it('shows an error when deleting fails', async () => {
       deleteColumn.mockRejectedValue(new HttpErrorResponse({ status: 504 }));
       await click('Löschen');

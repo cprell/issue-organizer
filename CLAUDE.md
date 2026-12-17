@@ -90,6 +90,8 @@ This is a learning project. The owner builds it to learn Java and Spring Boot, A
 
 Features are planned in `docs/plans/<feature>.md` and built one step at a time with the project skill `/feature-step` (`.claude/skills/feature-step/SKILL.md`): one layer per step with its tests, a full check, then a stop so the owner can review and commit.
 
+Reviews go through the project skill `/review` (`.claude/skills/review/SKILL.md`): it runs the built-in `code-review` and reports the findings in German.
+
 ## Git related
 - When creating a pullrequest refer to develop branch
 - Later down the line releases that are going to be deployed will be merged to master

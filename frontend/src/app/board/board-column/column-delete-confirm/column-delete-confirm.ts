@@ -20,7 +20,7 @@ import { columnErrorMessage } from '../../shared/column-name';
     <div
       role="group"
       [attr.aria-labelledby]="questionId()"
-      (keydown.escape)="cancelled.emit()"
+      (keydown.escape)="cancel()"
       class="flex flex-col gap-2 rounded border border-red-700 bg-white p-2"
     >
       <p [id]="questionId()" class="text-sm text-slate-900">
@@ -30,8 +30,9 @@ import { columnErrorMessage } from '../../shared/column-name';
         <button
           #keepButton
           type="button"
-          (click)="cancelled.emit()"
-          class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+          [disabled]="deleting()"
+          (click)="cancel()"
+          class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
         >
           Abbrechen
         </button>
@@ -65,6 +66,16 @@ export class ColumnDeleteConfirm {
   constructor() {
     // Focus the harmless choice first, so a stray Enter does not delete.
     afterNextRender(() => this.keepButton().nativeElement.focus());
+  }
+
+  /**
+   * Not while the delete is running: cancelling would remove this component, and the result of
+   * the request (deleted or failed) could no longer reach the column.
+   */
+  protected cancel(): void {
+    if (!this.deleting()) {
+      this.cancelled.emit();
+    }
   }
 
   protected async confirm(): Promise<void> {
