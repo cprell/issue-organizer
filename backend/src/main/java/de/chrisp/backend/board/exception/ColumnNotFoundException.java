@@ -1,6 +1,8 @@
 package de.chrisp.backend.board.exception;
 
-public class ColumnNotFoundException extends RuntimeException {
+import de.chrisp.backend.shared.exception.NotFoundException;
+
+public class ColumnNotFoundException extends NotFoundException {
 
 	public ColumnNotFoundException(long columnId) {
 		super("Column " + columnId + " not found");

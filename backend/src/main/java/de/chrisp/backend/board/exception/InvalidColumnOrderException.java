@@ -1,6 +1,8 @@
 package de.chrisp.backend.board.exception;
 
-public class InvalidColumnOrderException extends RuntimeException {
+import de.chrisp.backend.shared.exception.InvalidInputException;
+
+public class InvalidColumnOrderException extends InvalidInputException {
 
 	public InvalidColumnOrderException(String message) {
 		super(message);

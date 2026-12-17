@@ -20,6 +20,7 @@ import de.chrisp.backend.board.domain.BoardColumn;
 import de.chrisp.backend.board.exception.BoardNotFoundException;
 import de.chrisp.backend.board.exception.ColumnNotFoundException;
 import de.chrisp.backend.board.exception.DuplicateColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnNameException;
 import de.chrisp.backend.board.exception.InvalidColumnOrderException;
 import de.chrisp.backend.board.service.BoardColumnService;
 import java.util.List;
@@ -171,6 +172,20 @@ class BoardColumnControllerTest {
 								{ "name": "Backlog" }
 								"""))
 				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void answers400WhenTheServiceRejectsTheName() throws Exception {
+		when(service.renameColumn(10L, "Backlog"))
+				.thenThrow(new InvalidColumnNameException("rejected"));
+
+		mvc.perform(patch("/api/columns/10")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{ "name": "Backlog" }
+								"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("rejected"));
 	}
 
 	@Test

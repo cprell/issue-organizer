@@ -1,6 +1,8 @@
 package de.chrisp.backend.board.exception;
 
-public class BoardNotFoundException extends RuntimeException {
+import de.chrisp.backend.shared.exception.NotFoundException;
+
+public class BoardNotFoundException extends NotFoundException {
 
 	public BoardNotFoundException(long boardId) {
 		super("Board " + boardId + " not found");

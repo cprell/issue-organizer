@@ -28,13 +28,14 @@ Split the flat feature folders (`board/` in the backend with 15 classes, `board/
     shared/            column-name.ts (form schema and error texts used by both forms)
   ```
   *Alternative:* `components/` and `services/` folders, which group by kind of file instead of by what the code does.
+- **Abstract base exceptions in `de.chrisp.backend.shared.exception`**: `NotFoundException` (404), `InvalidInputException` (400), `ConflictException` (409). Feature exceptions extend them, `ApiExceptionHandler` handles only the three. Abstract, so code throws a specific subclass that names the problem. They describe what went wrong, not HTTP, so the service stays free of web code. *Alternatives:* `@ResponseStatus` on each exception or Spring's `ErrorResponseException` (puts HTTP status codes into the service layer); listing each exception in the handler (grows with every feature).
 - **Move with `git mv`**, so Git shows renames and `git log --follow` keeps the history of each file.
 - **One commit per step**, moves without other edits where possible, so the diff is easy to review.
 
 ## Steps
 
 - [x] 1. Backend: move classes and tests into `domain`, `service`, `exception`, `web`, `web/dto`; fix imports; `./mvnw test`
-- [ ] 2. Backend (optional, see questions): base exceptions so `ApiExceptionHandler` no longer lists each feature exception
+- [x] 2. Backend: base exceptions so `ApiExceptionHandler` no longer lists each feature exception
 - [ ] 3. Frontend: folder per component, `data/`, `shared/`; fix imports and the lazy route; tests, lint, build
 - [ ] 4. Frontend (optional, see questions): split `BoardColumn` (148 lines TS, 133 lines HTML) into smaller components
 - [ ] 5. Wrap-up: `CLAUDE.md` layout and conventions, full check, pull request against `develop`

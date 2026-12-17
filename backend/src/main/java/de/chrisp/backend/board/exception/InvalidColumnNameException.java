@@ -1,6 +1,8 @@
 package de.chrisp.backend.board.exception;
 
-public class InvalidColumnNameException extends RuntimeException {
+import de.chrisp.backend.shared.exception.InvalidInputException;
+
+public class InvalidColumnNameException extends InvalidInputException {
 
 	public InvalidColumnNameException(String message) {
 		super(message);
