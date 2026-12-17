@@ -12,10 +12,12 @@ import de.chrisp.backend.board.domain.BoardColumn;
 import de.chrisp.backend.board.domain.BoardColumnRepository;
 import de.chrisp.backend.board.domain.BoardRepository;
 import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotEmptyException;
 import de.chrisp.backend.board.exception.ColumnNotFoundException;
 import de.chrisp.backend.board.exception.DuplicateColumnNameException;
 import de.chrisp.backend.board.exception.InvalidColumnNameException;
 import de.chrisp.backend.board.exception.InvalidColumnOrderException;
+import de.chrisp.backend.ticket.domain.TicketRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +43,9 @@ class BoardColumnServiceTest {
 
 	@Mock
 	private BoardColumnRepository columns;
+
+	@Mock
+	private TicketRepository tickets;
 
 	@InjectMocks
 	private BoardColumnService service;
@@ -166,6 +171,17 @@ class BoardColumnServiceTest {
 			verify(columns).delete(doing);
 			assertThat(todo.getPosition()).isZero();
 			assertThat(done.getPosition()).isEqualTo(1);
+		}
+
+		@Test
+		void failsWhenColumnHasTickets() {
+			BoardColumn doing = column(11L, "Doing", 1);
+			when(columns.findById(11L)).thenReturn(Optional.of(doing));
+			when(tickets.existsByColumnId(11L)).thenReturn(true);
+
+			assertThatThrownBy(() -> service.deleteColumn(11L))
+					.isInstanceOf(ColumnNotEmptyException.class);
+			verify(columns, never()).delete(any());
 		}
 
 		@Test

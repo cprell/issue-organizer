@@ -3,7 +3,6 @@
   [attr.aria-labelledby]="headingId()"
 >
   <div class="flex items-center gap-2">
-    <!-- Mouse and touch only; keyboard users get the arrow buttons below. -->
     <span
       cdkDragHandle
       aria-hidden="true"
@@ -27,31 +26,10 @@
     <app-column-delete-confirm
       [column]="column()"
       (cancelled)="cancelDelete()"
-      (deleted)="deleted.emit()"
       (failed)="deleteFailed($event)"
     />
   } @else {
     <div class="flex gap-2">
-      <button
-        #leftButton
-        type="button"
-        [disabled]="isFirst()"
-        (click)="move(-1)"
-        [attr.aria-label]="'Spalte ' + column().name + ' nach links verschieben'"
-        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
-      >
-        ←
-      </button>
-      <button
-        #rightButton
-        type="button"
-        [disabled]="isLast()"
-        (click)="move(1)"
-        [attr.aria-label]="'Spalte ' + column().name + ' nach rechts verschieben'"
-        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
-      >
-        →
-      </button>
       <button
         #renameButton
         type="button"
@@ -77,5 +55,29 @@
     <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
   }
 
-  <p class="text-sm text-slate-600">Noch keine Tickets</p>
+  @if (ticketError()) {
+    <p role="alert" class="text-sm text-red-700">{{ ticketError() }}</p>
+  }
+
+  @if (tickets().length === 0) {
+    <p class="text-sm text-slate-600">Noch keine Tickets</p>
+  }
+  <!-- Always rendered, also when empty, so tickets can be dropped into an empty column. -->
+  <ul
+    cdkDropList
+    [id]="ticketListId()"
+    [cdkDropListData]="column().id"
+    [cdkDropListConnectedTo]="otherTicketLists()"
+    (cdkDropListDropped)="dropTicket($event)"
+    class="flex min-h-8 flex-col gap-2"
+    [attr.aria-label]="'Tickets in ' + column().name"
+  >
+    @for (ticket of tickets(); track ticket.id) {
+      <li cdkDrag [cdkDragData]="ticket">
+        <app-ticket-card [ticket]="ticket" (openDetails)="openTicket(ticket)" />
+      </li>
+    }
+  </ul>
+
+  <app-add-ticket-form [column]="column()" />
 </section>

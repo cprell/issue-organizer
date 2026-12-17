@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. The first feature is the board's columns: create, rename, delete and reorder. Tickets come next and will belong to a column.
+`gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. Done so far: the board's columns (create, rename, delete, reorder) and tickets (create, edit, delete, move within and between columns), each with a configurable ticket type that colors it.
 
 Layout:
 - `backend/`: Spring Boot 4.2, Java 25, Maven (wrapper included). Package `de.chrisp.backend`. Uses Spring Web MVC, Spring Data JPA, Flyway and Bean Validation.
@@ -15,7 +15,7 @@ Layout:
 
 Start the database first (from the repo root): `docker compose up -d`
 
-Backend (run in `backend/`; on Windows use `mvnw.cmd` instead of `./mvnw`):
+Backend (run in `backend/`; `./mvnw` works in Git Bash, use `mvnw.cmd` in PowerShell or cmd):
 - Run: `./mvnw spring-boot:run`
 - Build: `./mvnw package`
 - All tests: `./mvnw test`
@@ -31,6 +31,17 @@ Frontend (run in `frontend/`, after `npm install`):
 - All tests: `npm test` (watches for changes; add `-- --watch=false` for a single run)
 - One spec file: `npx ng test --include src/app/board/data/board-service.spec.ts`
 - Format: `npx prettier --write .` (100-character lines, single quotes)
+
+## Known pitfalls
+
+- `npm test` sometimes fails at start for every spec file with "Vitest failed to find the runner". It is not caused by the code: run it again.
+- A service or component that injects `BoardService` also starts its `httpResource` for the columns. In tests of other services (and components that only need the board id) provide a stand-in `{ provide: BoardService, useValue: { boardId: signal(1) } }`; otherwise `whenStable()` times out and `http.verify()` finds an open request.
+- A new `httpResource` on the board page sends one more request in `board-page.spec.ts`; flush it there (see `flushTypes()`).
+- Signal Forms bind `<select>` and `<textarea>` as strings. Keep ids as strings in the form model and convert on submit.
+- To test that a foreign key refuses a delete, use plain SQL (`JdbcTemplate`): Hibernate stops the delete itself before the database sees it.
+- `ticket` references `board_column` and `ticket_type` with `ON DELETE RESTRICT`, so a test that deletes its board must delete the tickets first (see `TicketServiceIntegrationTest`).
+- When checking the running app, wait until the backend answers on port 8080 itself. The dev proxy on 4200 answers 502 while the backend is still starting.
+- On Windows, stopping `./mvnw spring-boot:run` or `ng serve` leaves the Java or Node process running: stop it by the PID listening on 8080 or 4200.
 
 ## How the services connect
 
@@ -53,28 +64,42 @@ All endpoints live under `/api`. Bodies are JSON; errors are RFC 9457 problem de
 | PUT | `/api/boards/{boardId}/columns/order` | `{ "columnIds": [...] }`, every column of the board exactly once | 200, columns in the new order |
 | GET | `/api/columns/{columnId}` | – | 200 |
 | PATCH | `/api/columns/{columnId}` | `{ "name" }` | 200 |
-| DELETE | `/api/columns/{columnId}` | – | 204 |
+| DELETE | `/api/columns/{columnId}` | – | 204; 409 while the column has tickets |
+| GET | `/api/boards/{boardId}/ticket-types` | – | 200, ordered by name |
+| POST | `/api/boards/{boardId}/ticket-types` | `{ "name", "color" }` | 201 with `Location` |
+| GET | `/api/ticket-types/{typeId}` | – | 200 |
+| PATCH | `/api/ticket-types/{typeId}` | `{ "name", "color" }` | 200 |
+| DELETE | `/api/ticket-types/{typeId}` | – | 204; 409 while tickets use it |
+| GET | `/api/boards/{boardId}/tickets` | – | 200, ordered by column, then position |
+| POST | `/api/columns/{columnId}/tickets` | `{ "title", "content", "typeId" }`, content optional | 201 with `Location`, ticket appended at the bottom |
+| GET | `/api/tickets/{ticketId}` | – | 200 |
+| PATCH | `/api/tickets/{ticketId}` | `{ "title", "content", "typeId" }` | 200 |
+| DELETE | `/api/tickets/{ticketId}` | – | 204 |
+| PUT | `/api/tickets/{ticketId}/position` | `{ "columnId", "position" }`, position counted without the ticket | 200 |
 
-A column is `{ id, boardId, name, position }`. Errors: 404 unknown board or column, 400 invalid name or incomplete order, 409 name already used on the board (case-insensitive) or a database constraint hit by a concurrent change. There is one board (id 1), created by the first migration; boards cannot be managed through the API yet.
+A column is `{ id, boardId, name, position }`, a ticket type `{ id, boardId, name, color }` with `color` one of `RED, ORANGE, YELLOW, GREEN, TEAL, BLUE, PURPLE, GRAY` (Java enum `TypeColor`), a ticket `{ id, columnId, typeId, title, content, position }` (title up to 200, content up to 10 000 characters).
+
+Errors: 404 unknown board, column, type or ticket; 400 invalid fields, an unknown color, an incomplete column order, a type or column of another board, a ticket position beyond the end; 409 a column or type name already used on the board (case-insensitive), a type still used by tickets, a column that still has tickets, or a database constraint hit by a concurrent change. There is one board (id 1), created by the first migration; boards cannot be managed through the API yet. The second migration gives it the types Bug, Feature and Task.
 
 ## Code structure and conventions
 
 Backend:
-- Packages by feature, with layer sub-packages inside each feature. Boards and columns live in `de.chrisp.backend.board`: `domain` (entities, repositories), `service`, `exception`, `web` (controller) and `web.dto` (request and response records). A new feature such as tickets gets its own package with the same layout. Classes used across sub-packages must be `public`.
+- Packages by feature, with layer sub-packages inside each feature. Boards and columns live in `de.chrisp.backend.board`, ticket types and tickets in `de.chrisp.backend.ticket`, each with `domain` (entities, repositories), `service`, `exception`, `web` (controller) and `web.dto` (request and response records). A new feature gets its own package with the same layout. Features may use each other's `domain` (e.g. `BoardColumnService` asks `TicketRepository` whether a column is empty), not each other's services. Classes used across sub-packages must be `public`.
 - Cross-cutting code: `de.chrisp.backend.web` (`ApiExceptionHandler`) and `de.chrisp.backend.shared.exception`.
 - Tests mirror the main packages (`board/service/BoardColumnServiceTest`, ...).
 - Controllers take and return Java records (DTOs), never entities. Services hold the logic and the transactions (`@Transactional`) and throw their own exceptions, each extending one of the abstract base classes in `shared.exception`: `NotFoundException` (404), `InvalidInputException` (400) or `ConflictException` (409). `ApiExceptionHandler` knows only these three, so a new feature needs no change there. `spring.jpa.open-in-view` is off, so load what a response needs inside the service.
 - Entities have no setters; they change through methods such as `rename` and `moveTo`, and Hibernate saves the change at commit.
-- Column positions are 0, 1, 2, ... without gaps. Every change renumbers the board's columns. The unique constraint on `(board_id, position)` is `DEFERRABLE INITIALLY DEFERRED`, so it is checked at commit and a reorder may hold duplicates in between. A test of this must commit: `@DataJpaTest` rolls back and never checks it.
-- Never edit a migration that is committed: Flyway stores a checksum and refuses to start. Add `V2__...` instead. Locally, `docker compose down -v` resets the database.
+- Column positions (per board) and ticket positions (per column) are 0, 1, 2, ... without gaps. Every change renumbers the affected list; a ticket move renumbers the column it leaves and the one it enters. The unique constraints on `(board_id, position)` and `(column_id, position)` are `DEFERRABLE INITIALLY DEFERRED`, so it is checked at commit and a reorder may hold duplicates in between. A test of this must commit: `@DataJpaTest` rolls back and never checks it.
+- Never edit a migration that is committed: Flyway stores a checksum and refuses to start. Add the next `V3__...` instead. Locally, `docker compose down -v` resets the database.
 - Tests: Mockito unit tests for services, `@WebMvcTest` for controllers, `@DataJpaTest` and `@SpringBootTest` with Testcontainers for database behaviour.
 
-Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`; child components used by only one parent sit in its folder), `data/` for the service and the `Column` model, `shared/` for code used by several components.
-- `BoardService` holds the columns of the current board in an `httpResource` and offers create, rename, move and delete. It updates the loaded list locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved order.
-- `BoardPage` (route `/board`, lazy loaded) shows the columns as a CDK drop list; `BoardColumn` shows one column with its move, rename and delete buttons and switches to its children `ColumnRenameForm` and `ColumnDeleteConfirm`; `AddColumnForm` creates columns. Forms use Signal Forms; shared validation and error texts are in `column-name.ts`.
+Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`, `settings-bar/`, `type-legend/`; child components used by only one parent sit in its folder), `data/` for the services and models, `shared/` for code used by several components (`type-label/`, `type-colors.ts`, form schemas and error texts).
+- `BoardService`, `TicketTypeService` and `TicketService` each hold their list for the current board in an `httpResource` and update it locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved state. `TicketService.byColumn` groups the tickets per column.
+- `BoardPage` (route `/board`, lazy loaded) shows the `SettingsBar` (legend and a collapsible panel to manage ticket types) and the columns as a horizontal CDK drop list. `BoardColumn` shows one column: its rename and delete buttons, its tickets as a CDK drop list connected by id to the other columns' lists, `AddTicketForm`, and opens `TicketDialog` (CDK Dialog) to view, edit or delete a ticket. Forms use Signal Forms.
+- Type colors come from a fixed palette; `type-colors.ts` writes every Tailwind class out in full (Tailwind finds classes by scanning the source). A type is always shown with its name, never by color alone.
 - The UI text is German, code and comments are English. Error messages come from the HTTP status, not from the backend's English `detail`.
-- Every action works with the keyboard (move buttons next to the drag handle), and focus is put back deliberately after an element disappears or moves.
-- Tests use `HttpTestingController` for HTTP, or a stand-in `BoardService` for components.
+- Accessibility is kept to cheap basics (semantic HTML, labels, visible focus, keyboard-friendly forms and dialogs), see `frontend/CLAUDE.md`. Columns and tickets are moved by mouse only.
+- Tests use `HttpTestingController` for HTTP, or stand-in services (and a stand-in `Dialog`) for components.
 
 ## Working with the owner
 

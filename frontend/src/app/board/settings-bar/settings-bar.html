@@ -1,0 +1,33 @@
+<div class="mb-6 rounded-lg border border-slate-300">
+  <div class="flex flex-wrap items-center justify-between gap-4 p-3">
+    <app-type-legend />
+    <button
+      type="button"
+      [attr.aria-expanded]="open()"
+      aria-controls="board-settings"
+      (click)="toggle()"
+      class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+    >
+      <span aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
+      Einstellungen
+    </button>
+  </div>
+
+  <!-- Kept in the DOM while closed, so aria-controls always points to an element. -->
+  <section
+    id="board-settings"
+    aria-labelledby="board-settings-heading"
+    [hidden]="!open()"
+    class="flex flex-col gap-3 border-t border-slate-300 p-3"
+  >
+    <h2 id="board-settings-heading" class="font-semibold text-slate-900">Ticket-Typen</h2>
+    @if (types.value().length > 0) {
+      <ul class="flex flex-col gap-2">
+        @for (type of types.value(); track type.id) {
+          <li><app-type-settings-row [type]="type" /></li>
+        }
+      </ul>
+    }
+    <app-add-type-form />
+  </section>
+</div>

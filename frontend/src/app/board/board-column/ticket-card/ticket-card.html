@@ -1,0 +1,25 @@
+<article
+  class="flex flex-col gap-2 rounded border border-l-4 border-slate-300 p-2 text-slate-900 shadow-sm"
+  [class]="cardClass()"
+  [attr.aria-labelledby]="'ticket-' + ticket().id + '-title'"
+>
+  <h3 [id]="'ticket-' + ticket().id + '-title'" class="font-medium break-words">
+    <!-- The title opens the details; its name is the title, so the card reads naturally. -->
+    <button
+      type="button"
+      (click)="openDetails.emit()"
+      aria-haspopup="dialog"
+      class="text-left hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+    >
+      {{ ticket().title }}
+    </button>
+  </h3>
+  @if (type(); as ticketType) {
+    <div><app-type-label [type]="ticketType" /></div>
+  }
+  @if (ticket().content) {
+    <p class="line-clamp-3 text-sm break-words whitespace-pre-line text-slate-700">
+      {{ ticket().content }}
+    </p>
+  }
+</article>

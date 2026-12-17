@@ -1,10 +1,22 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { CdkDropList } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BoardColumn } from './board-column';
 import { BoardService } from '../data/board-service';
 import { Column } from '../data/column';
+import { signal } from '@angular/core';
+import { Ticket } from '../data/ticket';
+import { TicketType } from '../data/ticket-type';
+import { TicketService } from '../data/ticket-service';
+import { TicketTypeService } from '../data/ticket-type-service';
+import { TicketDialog } from './ticket-dialog/ticket-dialog';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
+const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };
+const bug: TicketType = { id: 1, boardId: 1, name: 'Bug', color: 'RED' };
+const crash: Ticket = { id: 30, columnId: 10, typeId: 1, title: 'Crash', content: '', position: 0 };
 
 describe('BoardColumn', () => {
   let fixture: ComponentFixture<BoardColumn>;
@@ -12,12 +24,31 @@ describe('BoardColumn', () => {
   // A stand-in for BoardService: the column is tested without HTTP.
   const renameColumn = vi.fn();
   const deleteColumn = vi.fn();
+  // Stand-ins for the ticket services: the column reads its tickets and their types from them.
+  const byColumn = signal(new Map<number, Ticket[]>());
+  const moveTicket = vi.fn();
+  // A stand-in for the CDK Dialog: the dialog itself has its own spec.
+  const openDialog = vi.fn();
 
   beforeEach(async () => {
+    openDialog.mockReset();
+    byColumn.set(new Map());
+    moveTicket.mockReset();
     renameColumn.mockReset();
     deleteColumn.mockReset();
     TestBed.configureTestingModule({
-      providers: [{ provide: BoardService, useValue: { renameColumn, deleteColumn } }],
+      providers: [
+        {
+          provide: BoardService,
+          useValue: { renameColumn, deleteColumn, columns: { value: signal([todo, done]) } },
+        },
+        { provide: TicketService, useValue: { byColumn, moveTicket } },
+        { provide: Dialog, useValue: { open: openDialog } },
+        {
+          provide: TicketTypeService,
+          useValue: { types: { value: signal([bug]) }, byId: signal(new Map([[1, bug]])) },
+        },
+      ],
     });
     fixture = TestBed.createComponent(BoardColumn);
     fixture.componentRef.setInput('column', todo);
@@ -124,45 +155,6 @@ describe('BoardColumn', () => {
     });
   });
 
-  describe('move', () => {
-    function arrow(direction: 'links' | 'rechts'): HTMLButtonElement {
-      return element.querySelector(
-        `button[aria-label="Spalte To Do nach ${direction} verschieben"]`,
-      )!;
-    }
-
-    it('disables the arrow towards the edge of the board', async () => {
-      fixture.componentRef.setInput('isFirst', true);
-      await fixture.whenStable();
-
-      expect(arrow('links').disabled).toBe(true);
-      expect(arrow('rechts').disabled).toBe(false);
-    });
-
-    it('asks the page to move it one place and keeps the focus on the arrow', async () => {
-      const moveBy = vi.fn();
-      fixture.componentInstance.moveBy.subscribe(moveBy);
-
-      arrow('rechts').click();
-      await fixture.whenStable();
-
-      expect(moveBy).toHaveBeenCalledWith(1);
-      expect(document.activeElement).toBe(arrow('rechts'));
-    });
-
-    it('moves the focus to the other arrow when the edge is reached', async () => {
-      // Simulate the page: after the move the column is the last one.
-      fixture.componentInstance.moveBy.subscribe(() =>
-        fixture.componentRef.setInput('isLast', true),
-      );
-
-      arrow('rechts').click();
-      await fixture.whenStable();
-
-      expect(document.activeElement).toBe(arrow('links'));
-    });
-  });
-
   describe('delete', () => {
     it('asks first and focuses the harmless choice', async () => {
       await click('Löschen');
@@ -172,16 +164,13 @@ describe('BoardColumn', () => {
       expect(deleteColumn).not.toHaveBeenCalled();
     });
 
-    it('deletes after confirming and tells the page', async () => {
+    it('deletes after confirming', async () => {
       deleteColumn.mockResolvedValue(undefined);
-      const deleted = vi.fn();
-      fixture.componentInstance.deleted.subscribe(deleted);
       await click('Löschen');
 
       await click('Löschen'); // the confirm button
 
       expect(deleteColumn).toHaveBeenCalledWith(10);
-      expect(deleted).toHaveBeenCalled();
     });
 
     it('keeps the column when cancelled', async () => {
@@ -193,11 +182,9 @@ describe('BoardColumn', () => {
       expect(document.activeElement).toBe(button('Löschen'));
     });
 
-    it('cannot be cancelled while the delete is running, so its result still arrives', async () => {
-      let finish!: () => void;
-      deleteColumn.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
-      const deleted = vi.fn();
-      fixture.componentInstance.deleted.subscribe(deleted);
+    it('cannot be cancelled while the delete is running, so a failure still arrives', async () => {
+      let fail!: (error: unknown) => void;
+      deleteColumn.mockReturnValue(new Promise<void>((_resolve, reject) => (fail = reject)));
       await click('Löschen');
       await click('Löschen'); // the confirm button
 
@@ -206,10 +193,25 @@ describe('BoardColumn', () => {
         .querySelector('[role=group]')!
         .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await fixture.whenStable();
-      finish();
+      fail(new HttpErrorResponse({ status: 504 }));
+      // The rejection travels through a few promises before the column shows it.
+      await new Promise((resolve) => setTimeout(resolve));
       await fixture.whenStable();
 
-      expect(deleted).toHaveBeenCalled();
+      expect(element.querySelector('[role=alert]')?.textContent).toContain(
+        'Der Server ist nicht erreichbar',
+      );
+    });
+
+    it('explains that a column with tickets cannot be deleted', async () => {
+      deleteColumn.mockRejectedValue(new HttpErrorResponse({ status: 409 }));
+      await click('Löschen');
+
+      await click('Löschen');
+
+      expect(element.querySelector('[role=alert]')?.textContent).toContain(
+        'Die Spalte enthält noch Tickets.',
+      );
     });
 
     it('shows an error when deleting fails', async () => {
@@ -221,6 +223,75 @@ describe('BoardColumn', () => {
       expect(element.querySelector('[role=alert]')?.textContent).toContain(
         'Der Server ist nicht erreichbar',
       );
+    });
+  });
+
+  describe('tickets', () => {
+    it('invites to add the first ticket when there is none', () => {
+      expect(element.textContent).toContain('Noch keine Tickets');
+      expect(element.querySelector('app-add-ticket-form')).not.toBeNull();
+    });
+
+    it('lists its tickets as cards', async () => {
+      byColumn.set(new Map([[10, [crash, { ...crash, id: 31, title: 'Slow', position: 1 }]]]));
+      await fixture.whenStable();
+
+      const titles = [...element.querySelectorAll('app-ticket-card h3')].map((h) =>
+        h.textContent?.trim(),
+      );
+      expect(titles).toEqual(['Crash', 'Slow']);
+      expect(element.textContent).not.toContain('Noch keine Tickets');
+    });
+  });
+
+  describe('moving tickets', () => {
+    const slow: Ticket = { ...crash, id: 31, title: 'Slow', position: 1 };
+
+    beforeEach(async () => {
+      byColumn.set(new Map([[10, [crash, slow]]]));
+      await fixture.whenStable();
+    });
+
+    // jsdom cannot drag with a mouse, so fire the event the CDK emits after a drop.
+    async function drop(ticket: Ticket, currentIndex: number) {
+      fixture.debugElement
+        .query(By.directive(CdkDropList))
+        .triggerEventHandler('cdkDropListDropped', { item: { data: ticket }, currentIndex });
+      await fixture.whenStable();
+    }
+
+    it('moves a dropped ticket to the drop place', async () => {
+      moveTicket.mockResolvedValue(undefined);
+
+      await drop(slow, 0);
+
+      expect(moveTicket).toHaveBeenCalledWith(31, 10, 0);
+    });
+
+    it('says so when saving the move fails', async () => {
+      moveTicket.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+
+      await drop(crash, 1);
+
+      expect(element.querySelector('[role=alert]')?.textContent).toContain(
+        'Das Ticket konnte nicht verschoben werden.',
+      );
+    });
+  });
+
+  describe('ticket details', () => {
+    beforeEach(async () => {
+      byColumn.set(new Map([[10, [crash]]]));
+      await fixture.whenStable();
+    });
+
+    it('opens the dialog for a ticket from its title', async () => {
+      await click('Crash');
+
+      expect(openDialog).toHaveBeenCalledWith(TicketDialog, {
+        data: { ticketId: 30 },
+        ariaLabelledBy: 'ticket-dialog-title',
+      });
     });
   });
 });
