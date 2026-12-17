@@ -1,5 +1,14 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.service;
 
+import de.chrisp.backend.board.domain.Board;
+import de.chrisp.backend.board.domain.BoardColumn;
+import de.chrisp.backend.board.domain.BoardColumnRepository;
+import de.chrisp.backend.board.domain.BoardRepository;
+import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotFoundException;
+import de.chrisp.backend.board.exception.DuplicateColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnOrderException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -20,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class BoardColumnService {
 
-	static final int MAX_NAME_LENGTH = 100;
+	public static final int MAX_NAME_LENGTH = 100;
 
 	private final BoardRepository boards;
 	private final BoardColumnRepository columns;

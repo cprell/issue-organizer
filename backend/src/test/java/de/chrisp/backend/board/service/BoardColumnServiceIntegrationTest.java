@@ -1,8 +1,11 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.chrisp.backend.TestcontainersConfiguration;
+import de.chrisp.backend.board.domain.Board;
+import de.chrisp.backend.board.domain.BoardColumn;
+import de.chrisp.backend.board.domain.BoardRepository;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

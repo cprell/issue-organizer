@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.domain;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;

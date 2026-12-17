@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -15,6 +15,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import de.chrisp.backend.board.domain.Board;
+import de.chrisp.backend.board.domain.BoardColumn;
+import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotFoundException;
+import de.chrisp.backend.board.exception.DuplicateColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnOrderException;
+import de.chrisp.backend.board.service.BoardColumnService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.web.dto;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.List;

@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.exception;
 
 public class BoardNotFoundException extends RuntimeException {
 

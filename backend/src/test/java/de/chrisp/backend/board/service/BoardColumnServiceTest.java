@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,6 +7,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.chrisp.backend.board.domain.Board;
+import de.chrisp.backend.board.domain.BoardColumn;
+import de.chrisp.backend.board.domain.BoardColumnRepository;
+import de.chrisp.backend.board.domain.BoardRepository;
+import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotFoundException;
+import de.chrisp.backend.board.exception.DuplicateColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnOrderException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;

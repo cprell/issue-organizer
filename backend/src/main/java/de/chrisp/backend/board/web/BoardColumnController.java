@@ -1,5 +1,11 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.web;
 
+import de.chrisp.backend.board.domain.BoardColumn;
+import de.chrisp.backend.board.service.BoardColumnService;
+import de.chrisp.backend.board.web.dto.ColumnResponse;
+import de.chrisp.backend.board.web.dto.CreateColumnRequest;
+import de.chrisp.backend.board.web.dto.RenameColumnRequest;
+import de.chrisp.backend.board.web.dto.ReorderColumnsRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;

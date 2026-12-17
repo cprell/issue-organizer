@@ -1,0 +1,46 @@
+# Code structure
+
+## Goal
+
+Split the flat feature folders (`board/` in the backend with 15 classes, `board/` in the frontend with 13 files) into sub-folders, so a reader finds a class by its role and sees at a glance what belongs together. Behaviour, API and database stay exactly the same; the existing tests prove it after every step.
+
+## Decisions
+
+- **Keep packages by feature, add layer sub-packages inside the feature** (backend):
+  ```
+  board/
+    domain/      Board, BoardColumn, BoardRepository, BoardColumnRepository
+    service/     BoardColumnService
+    exception/   BoardNotFoundException, ColumnNotFoundException, ... (5)
+    web/         BoardColumnController
+    web/dto/     ColumnResponse, CreateColumnRequest, RenameColumnRequest, ReorderColumnsRequest
+  ```
+  Tickets will get their own `ticket/` feature with the same inner layout. *Alternatives:* packages by layer at the top (`controller/`, `service/`, ...), which scatters one feature across the whole tree; or leaving it flat, which gets crowded as soon as tickets arrive.
+- **Cost of sub-packages:** in Java each sub-package is its own package, so classes that talk across them must be `public`. Almost all of them already were; step 1 had to make two package-private members public: `BoardColumnService.MAX_NAME_LENGTH` (used by the request DTOs) and `ColumnResponse.from` (used by the controller). Package-private encapsulation inside a feature is given up; at this size readability is worth more.
+- **Tests mirror the main packages** (`board/service/BoardColumnServiceTest`, ...), the usual Maven convention, so a test sits next to what it tests in the IDE's tree.
+- **Frontend: one folder per component, plus a `data/` folder** (Angular style guide: organize by feature, keep a component's files together, avoid generic folders like `components/`):
+  ```
+  board/
+    board-page/        board-page.ts, .html, .spec.ts
+    board-column/      board-column.ts, .html, .spec.ts
+    add-column-form/   add-column-form.ts, .spec.ts
+    data/              board-service.ts, .spec.ts, column.ts
+    shared/            column-name.ts (form schema and error texts used by both forms)
+  ```
+  *Alternative:* `components/` and `services/` folders, which group by kind of file instead of by what the code does.
+- **Move with `git mv`**, so Git shows renames and `git log --follow` keeps the history of each file.
+- **One commit per step**, moves without other edits where possible, so the diff is easy to review.
+
+## Steps
+
+- [x] 1. Backend: move classes and tests into `domain`, `service`, `exception`, `web`, `web/dto`; fix imports; `./mvnw test`
+- [ ] 2. Backend (optional, see questions): base exceptions so `ApiExceptionHandler` no longer lists each feature exception
+- [ ] 3. Frontend: folder per component, `data/`, `shared/`; fix imports and the lazy route; tests, lint, build
+- [ ] 4. Frontend (optional, see questions): split `BoardColumn` (148 lines TS, 133 lines HTML) into smaller components
+- [ ] 5. Wrap-up: `CLAUDE.md` layout and conventions, full check, pull request against `develop`
+
+## Questions and answers
+
+- Branch? New branch `refactor/code-structure` from `origin/develop` (PR #2 is merged). Yes.
+- Step 2, base exceptions? Yes.
+- Step 4, split `BoardColumn`? Yes, as its own step after the moves.

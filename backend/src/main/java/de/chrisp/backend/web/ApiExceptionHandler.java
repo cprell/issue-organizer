@@ -1,10 +1,10 @@
 package de.chrisp.backend.web;
 
-import de.chrisp.backend.board.BoardNotFoundException;
-import de.chrisp.backend.board.ColumnNotFoundException;
-import de.chrisp.backend.board.DuplicateColumnNameException;
-import de.chrisp.backend.board.InvalidColumnNameException;
-import de.chrisp.backend.board.InvalidColumnOrderException;
+import de.chrisp.backend.board.exception.BoardNotFoundException;
+import de.chrisp.backend.board.exception.ColumnNotFoundException;
+import de.chrisp.backend.board.exception.DuplicateColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnNameException;
+import de.chrisp.backend.board.exception.InvalidColumnOrderException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;

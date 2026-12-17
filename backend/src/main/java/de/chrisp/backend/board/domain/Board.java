@@ -1,4 +1,4 @@
-package de.chrisp.backend.board;
+package de.chrisp.backend.board.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
