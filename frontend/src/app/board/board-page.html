@@ -1,0 +1,34 @@
+<div class="p-6">
+  <h1 class="mb-6 text-2xl font-bold">Board</h1>
+
+  @if (columns.error()) {
+    <div
+      role="alert"
+      class="flex items-center gap-4 rounded border border-red-700 bg-red-50 p-4 text-red-800"
+    >
+      <p>Die Spalten konnten nicht geladen werden. Läuft das Backend?</p>
+      <button
+        type="button"
+        (click)="columns.reload()"
+        class="rounded border border-red-700 px-3 py-1 font-medium hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+      >
+        Erneut versuchen
+      </button>
+    </div>
+  } @else if (columns.isLoading() && columns.value().length === 0) {
+    <p class="text-slate-600">Spalten werden geladen …</p>
+  } @else {
+    <div class="flex items-start gap-4 overflow-x-auto pb-4">
+      @if (columns.value().length > 0) {
+        <ol class="flex items-start gap-4" aria-label="Spalten">
+          @for (column of columns.value(); track column.id) {
+            <li><app-board-column [column]="column" /></li>
+          }
+        </ol>
+      } @else {
+        <p class="w-72 shrink-0 text-slate-600">Noch keine Spalten. Lege rechts die erste an.</p>
+      }
+      <app-add-column-form />
+    </div>
+  }
+</div>

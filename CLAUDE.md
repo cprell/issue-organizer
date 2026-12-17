@@ -38,7 +38,7 @@ Frontend (run in `frontend/`, after `npm install`):
 |---|---|---|
 | Postgres (`db` in `compose.yaml`) | 5432 | database, user and password are all `tickets`; data kept in the `pgdata` volume |
 | Backend | 8080 (Spring Boot default) | connects to Postgres via `backend/src/main/resources/application.yaml` |
-| Frontend dev server | 4200 | no API calls, dev proxy or CORS setup yet |
+| Frontend dev server | 4200 | forwards `/api/*` to the backend via `frontend/proxy.conf.json`, so the frontend calls relative URLs and needs no CORS |
 
 Database schema: Hibernate runs with `ddl-auto: validate`, so it never creates or changes tables. Every schema change needs a Flyway migration in `backend/src/main/resources/db/migration/` (named `V1__description.sql`, `V2__...`). Each JPA entity must match the tables those migrations create, or the backend fails at startup.
 
