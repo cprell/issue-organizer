@@ -81,7 +81,7 @@ Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `
 This is a learning project. The owner builds it to learn Java and Spring Boot, Angular, databases, and working with a coding agent (including writing skills). Their understanding of the code matters more than speed.
 
 - Talk to the owner in German. Write code, comments, commit messages and docs in English.
-- Explain each design decision briefly: why, and what the alternative would have been. Keep explanations compact; details belong in code comments.
+- Keep explanations short: say what happens and what was done. Explain a decision only when it matters, in one line (why, and the alternative if useful); details belong in code comments.
 - Plan before coding anything larger than a small fix, and ask about decisions that are the owner's to make, each with a recommendation.
 - Keep changes small enough to read in one sitting. The owner reviews and commits; do not commit unless asked.
 - The owner works on several machines. Anything a future session needs (conventions, plans, preferences) belongs in the repo: this file, `docs/plans/`, `.claude/skills/`. Local agent memory does not travel between machines.
