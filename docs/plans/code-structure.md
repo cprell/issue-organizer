@@ -40,7 +40,7 @@ Split the flat feature folders (`board/` in the backend with 15 classes, `board/
 - [x] 2. Backend: base exceptions so `ApiExceptionHandler` no longer lists each feature exception
 - [x] 3. Frontend: folder per component, `data/`, `shared/`; fix imports and the lazy route; tests, lint, build
 - [x] 4. Frontend: split `BoardColumn` into `ColumnRenameForm` and `ColumnDeleteConfirm` (done together with step 3, as the user asked)
-- [ ] 5. Wrap-up: `CLAUDE.md` layout and conventions, full check, pull request against `develop`
+- [x] 5. Wrap-up: `CLAUDE.md` layout and conventions, full check, pull request against `develop`
 
 ## Questions and answers
 
