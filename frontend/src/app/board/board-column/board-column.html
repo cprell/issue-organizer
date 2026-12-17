@@ -1,0 +1,81 @@
+<section
+  class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-slate-100 p-3"
+  [attr.aria-labelledby]="headingId()"
+>
+  <div class="flex items-center gap-2">
+    <!-- Mouse and touch only; keyboard users get the arrow buttons below. -->
+    <span
+      cdkDragHandle
+      aria-hidden="true"
+      title="Ziehen zum Verschieben"
+      class="cursor-grab select-none px-1 text-slate-600 active:cursor-grabbing"
+      >⠿</span
+    >
+    <!-- Stays in the DOM while renaming (visually hidden) so the section keeps its name. -->
+    <h2
+      [id]="headingId()"
+      class="font-semibold text-slate-900"
+      [class.sr-only]="mode() === 'renaming'"
+    >
+      {{ column().name }}
+    </h2>
+  </div>
+
+  @if (mode() === 'renaming') {
+    <app-column-rename-form [column]="column()" (closed)="stopRenaming()" />
+  } @else if (mode() === 'confirmingDelete') {
+    <app-column-delete-confirm
+      [column]="column()"
+      (cancelled)="cancelDelete()"
+      (deleted)="deleted.emit()"
+      (failed)="deleteFailed($event)"
+    />
+  } @else {
+    <div class="flex gap-2">
+      <button
+        #leftButton
+        type="button"
+        [disabled]="isFirst()"
+        (click)="move(-1)"
+        [attr.aria-label]="'Spalte ' + column().name + ' nach links verschieben'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
+      >
+        ←
+      </button>
+      <button
+        #rightButton
+        type="button"
+        [disabled]="isLast()"
+        (click)="move(1)"
+        [attr.aria-label]="'Spalte ' + column().name + ' nach rechts verschieben'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:text-slate-400 disabled:hover:bg-transparent"
+      >
+        →
+      </button>
+      <button
+        #renameButton
+        type="button"
+        (click)="startRenaming()"
+        [attr.aria-label]="'Spalte ' + column().name + ' umbenennen'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+      >
+        Umbenennen
+      </button>
+      <button
+        #deleteButton
+        type="button"
+        (click)="askToDelete()"
+        [attr.aria-label]="'Spalte ' + column().name + ' löschen'"
+        class="rounded px-2 py-1 text-sm text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+      >
+        Löschen
+      </button>
+    </div>
+  }
+
+  @if (deleteError()) {
+    <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
+  }
+
+  <p class="text-sm text-slate-600">Noch keine Tickets</p>
+</section>

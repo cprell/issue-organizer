@@ -29,7 +29,7 @@ Frontend (run in `frontend/`, after `npm install`):
 - Build: `npm run build` (output in `dist/`)
 - Lint: `npm run lint`
 - All tests: `npm test` (watches for changes; add `-- --watch=false` for a single run)
-- One spec file: `npx ng test --include src/app/board/board-service.spec.ts`
+- One spec file: `npx ng test --include src/app/board/data/board-service.spec.ts`
 - Format: `npx prettier --write .` (100-character lines, single quotes)
 
 ## How the services connect
@@ -60,16 +60,18 @@ A column is `{ id, boardId, name, position }`. Errors: 404 unknown board or colu
 ## Code structure and conventions
 
 Backend:
-- Packages by feature: everything for boards and columns (entities, repositories, service, controller, DTOs, exceptions) is in `de.chrisp.backend.board`. Cross-cutting web code is in `de.chrisp.backend.web`.
-- Controllers take and return Java records (DTOs), never entities. Services hold the logic and the transactions (`@Transactional`) and throw their own exceptions, which `ApiExceptionHandler` maps to status codes. `spring.jpa.open-in-view` is off, so load what a response needs inside the service.
+- Packages by feature, with layer sub-packages inside each feature. Boards and columns live in `de.chrisp.backend.board`: `domain` (entities, repositories), `service`, `exception`, `web` (controller) and `web.dto` (request and response records). A new feature such as tickets gets its own package with the same layout. Classes used across sub-packages must be `public`.
+- Cross-cutting code: `de.chrisp.backend.web` (`ApiExceptionHandler`) and `de.chrisp.backend.shared.exception`.
+- Tests mirror the main packages (`board/service/BoardColumnServiceTest`, ...).
+- Controllers take and return Java records (DTOs), never entities. Services hold the logic and the transactions (`@Transactional`) and throw their own exceptions, each extending one of the abstract base classes in `shared.exception`: `NotFoundException` (404), `InvalidInputException` (400) or `ConflictException` (409). `ApiExceptionHandler` knows only these three, so a new feature needs no change there. `spring.jpa.open-in-view` is off, so load what a response needs inside the service.
 - Entities have no setters; they change through methods such as `rename` and `moveTo`, and Hibernate saves the change at commit.
 - Column positions are 0, 1, 2, ... without gaps. Every change renumbers the board's columns. The unique constraint on `(board_id, position)` is `DEFERRABLE INITIALLY DEFERRED`, so it is checked at commit and a reorder may hold duplicates in between. A test of this must commit: `@DataJpaTest` rolls back and never checks it.
 - Never edit a migration that is committed: Flyway stores a checksum and refuses to start. Add `V2__...` instead. Locally, `docker compose down -v` resets the database.
 - Tests: Mockito unit tests for services, `@WebMvcTest` for controllers, `@DataJpaTest` and `@SpringBootTest` with Testcontainers for database behaviour.
 
-Frontend (`frontend/src/app/board/`):
+Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`; child components used by only one parent sit in its folder), `data/` for the service and the `Column` model, `shared/` for code used by several components.
 - `BoardService` holds the columns of the current board in an `httpResource` and offers create, rename, move and delete. It updates the loaded list locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved order.
-- `BoardPage` (route `/board`, lazy loaded) shows the columns as a CDK drop list; `BoardColumn` shows one column with rename, delete and move buttons; `AddColumnForm` creates columns. Forms use Signal Forms; shared validation and error texts are in `column-name.ts`.
+- `BoardPage` (route `/board`, lazy loaded) shows the columns as a CDK drop list; `BoardColumn` shows one column with its move, rename and delete buttons and switches to its children `ColumnRenameForm` and `ColumnDeleteConfirm`; `AddColumnForm` creates columns. Forms use Signal Forms; shared validation and error texts are in `column-name.ts`.
 - The UI text is German, code and comments are English. Error messages come from the HTTP status, not from the backend's English `detail`.
 - Every action works with the keyboard (move buttons next to the drag handle), and focus is put back deliberately after an element disappears or moves.
 - Tests use `HttpTestingController` for HTTP, or a stand-in `BoardService` for components.
@@ -79,7 +81,7 @@ Frontend (`frontend/src/app/board/`):
 This is a learning project. The owner builds it to learn Java and Spring Boot, Angular, databases, and working with a coding agent (including writing skills). Their understanding of the code matters more than speed.
 
 - Talk to the owner in German. Write code, comments, commit messages and docs in English.
-- Explain each design decision briefly: why, and what the alternative would have been. Keep explanations compact; details belong in code comments.
+- Keep explanations short: say what happens and what was done. Explain a decision only when it matters, in one line (why, and the alternative if useful); details belong in code comments.
 - Plan before coding anything larger than a small fix, and ask about decisions that are the owner's to make, each with a recommendation.
 - Keep changes small enough to read in one sitting. The owner reviews and commits; do not commit unless asked.
 - The owner works on several machines. Anything a future session needs (conventions, plans, preferences) belongs in the repo: this file, `docs/plans/`, `.claude/skills/`. Local agent memory does not travel between machines.
@@ -87,6 +89,8 @@ This is a learning project. The owner builds it to learn Java and Spring Boot, A
 ## Working on features
 
 Features are planned in `docs/plans/<feature>.md` and built one step at a time with the project skill `/feature-step` (`.claude/skills/feature-step/SKILL.md`): one layer per step with its tests, a full check, then a stop so the owner can review and commit.
+
+Reviews go through the project skill `/review` (`.claude/skills/review/SKILL.md`): it runs the built-in `code-review` and reports the findings in German.
 
 ## Git related
 - When creating a pullrequest refer to develop branch

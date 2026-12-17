@@ -1,10 +1,8 @@
 package de.chrisp.backend.web;
 
-import de.chrisp.backend.board.BoardNotFoundException;
-import de.chrisp.backend.board.ColumnNotFoundException;
-import de.chrisp.backend.board.DuplicateColumnNameException;
-import de.chrisp.backend.board.InvalidColumnNameException;
-import de.chrisp.backend.board.InvalidColumnOrderException;
+import de.chrisp.backend.shared.exception.ConflictException;
+import de.chrisp.backend.shared.exception.InvalidInputException;
+import de.chrisp.backend.shared.exception.NotFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -31,18 +29,20 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-	@ExceptionHandler({BoardNotFoundException.class, ColumnNotFoundException.class})
-	ProblemDetail handleNotFound(RuntimeException ex) {
+	// The features throw subclasses of these three; a new feature needs no change here.
+
+	@ExceptionHandler(NotFoundException.class)
+	ProblemDetail handleNotFound(NotFoundException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
 	}
 
-	@ExceptionHandler({InvalidColumnNameException.class, InvalidColumnOrderException.class})
-	ProblemDetail handleBadRequest(RuntimeException ex) {
+	@ExceptionHandler(InvalidInputException.class)
+	ProblemDetail handleInvalidInput(InvalidInputException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
-	@ExceptionHandler(DuplicateColumnNameException.class)
-	ProblemDetail handleDuplicateName(DuplicateColumnNameException ex) {
+	@ExceptionHandler(ConflictException.class)
+	ProblemDetail handleConflict(ConflictException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 	}
 

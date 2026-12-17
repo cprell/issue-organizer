@@ -1,13 +1,15 @@
 ---
 name: feature-step
-description: Plans a feature of the gamedev-organizer ticket system in small steps and then implements exactly one step at a time (database migration, entity and repository, service, REST controller, frontend parts), with tests, a full check, a short German explanation of the design decisions, and a stop so the user can read and commit. Use it whenever the user wants to start a new feature, asks for a plan before code, or says something like "weiter mit Schritt 3", "nächster Schritt", "mach den nächsten Schritt", "starte mit Schritt 1" or "committet, weiter", even if they do not name the skill.
+description: Plans a feature of the gamedev-organizer ticket system in small steps and then implements exactly one step at a time (database migration, entity and repository, service, REST controller, frontend parts), with tests, a full check, a very short German report, and a stop so the user can read and commit (or, if the user chooses, all steps in one go with one short summary at the end). Use it whenever the user wants to start a new feature, asks for a plan before code, or says something like "weiter mit Schritt 3", "nächster Schritt", "mach den nächsten Schritt", "starte mit Schritt 1" or "committet, weiter", even if they do not name the skill.
 ---
 
 # Feature step
 
-The user builds this ticket system to learn Java/Spring, Angular, databases and working with an agent. That shapes everything here: small steps they can read in one sitting, a reason and an alternative for each decision, and a stop after every step so they commit the code themselves. Speed matters less than the user understanding what was built.
+The user builds this ticket system to learn Java/Spring, Angular, databases and working with an agent. That shapes everything here: small steps they can read in one sitting, and by default a stop after every step so they commit the code themselves. Speed matters less than the user understanding what was built.
 
 Talk to the user in German. Write code, comments, commit messages and the plan file in English, like the rest of the repo.
+
+Keep everything you write to the user short: say what happens and what was done. Explain a decision only when it matters for understanding or reviewing the code, in one line. No detail the code comments already cover.
 
 ## The plan file
 
@@ -16,6 +18,7 @@ A feature's plan lives in `docs/plans/<feature-slug>.md`, so a new session can p
 - the goal in two or three sentences,
 - the design decisions, each with why and the alternatives,
 - the steps as a checklist (`- [ ] 1. Flyway migration: ...`), ticked when a step is done,
+- the mode (`Mode: step by step` or `Mode: all at once`, see below),
 - open questions and the user's answers.
 
 Find the plan from the user's words (feature name or step number). If several plans have unchecked steps and it is unclear which one is meant, ask.
@@ -25,7 +28,14 @@ Find the plan from the user's words (feature name or step number). If several pl
 1. Read the root `CLAUDE.md` (and `frontend/CLAUDE.md` if the frontend is involved) and look at the code the feature touches.
 2. Write the plan file. Cut the work along the layers: migration, entity and repository, service, controller with DTOs, then frontend in pieces the size of one screen feature (show and create, edit and delete, reorder, ...). Each step brings its own tests. The last step is the wrap-up (see below).
 3. Show the plan in the chat, briefly, with the questions where the user's answer changes the design. Give a recommendation for each question.
-4. Stop. Write no code until the user agrees. Record their answers in the plan file.
+4. Also ask for the mode, with a recommendation: **step by step** for things the user wants to learn (new layers, new libraries), **all at once** for routine work (refactoring, small additions).
+5. Stop. Write no code until the user agrees. Record their answers and the mode in the plan file.
+
+## Modes
+
+- **Step by step** (default if the plan names none): do one step, report, stop, the user commits. As described under "Doing one step".
+- **All at once**: do all steps up to the wrap-up in a row. Per step still: tests, the check from "Verify", ticking the plan. Stop early only for a decision that is the user's to make, or when something fails that you cannot fix. At the end give one summary (see "Report"), with one commit command per step so the history stays readable, then stop before the wrap-up so the user can review and commit. The wrap-up follows when the user says so.
+- The user may switch at any time ("mach den Rest in einem"). Update the mode in the plan file.
 
 ## Doing one step
 
@@ -64,20 +74,16 @@ Be honest about what was not checked, for example real mouse drag and drop or an
 
 ### 6. Report and stop
 
-Keep the report short. The user asked for compact explanations: the code comments already explain details, so the report covers what someone needs to review and commit. Use this shape:
+Very short: what was done, what was checked, what to commit. Use this shape (in "all at once" mode one report for all steps, with one line per step under the title):
 
 ~~~markdown
 # Schritt N ist fertig: <Titel>
 
-**Geprüft:** <what ran and the result, e.g. "38 von 38 Tests grün, Lint und Build sauber">. <What was not checked, if anything.>
+<one or two sentences: what changed>
 
-**Dateien:**
-- [Name.java](backend/src/...): <one line on what it is>
-- ...
+**Geprüft:** <e.g. "38/38 Tests grün, Lint und Build sauber">. <What was not checked, if anything.>
 
-## Entscheidungen
-- **<Decision>:** <why, one or two sentences>. *Alternative:* <what else, and why not here>.
-- <two to five of these; only decisions worth learning from>
+**Wichtig beim Review:** <only if there is something: at most three one-line points, e.g. a decision with its reason, or a change of a convention. Leave the section out otherwise.>
 
 ## Zum Committen
 ```
@@ -88,7 +94,7 @@ git commit -m "<English message>"
 Gib Bescheid, wenn du so weit bist. Dann folgt Schritt N+1: <one line>.
 ~~~
 
-Then stop. Do not commit: the user reads the code and commits it.
+Then stop. Do not commit: the user reads the code and commits it. No file-by-file list: the user sees the files in the diff.
 
 ## The wrap-up step
 
