@@ -65,7 +65,7 @@ A type is `{ id, boardId, name, color }`, a ticket `{ id, columnId, typeId, titl
 - [x] 6c. Frontend: `TicketService`, ticket cards in the columns colored by type, form to create a ticket with a type dropdown
 - [x] 6d. Frontend: move tickets by drag and drop between and within columns, and by keyboard
 - [x] 6e. Backend and frontend: edit and delete tickets, view the full content
-- [ ] 7. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
+- [x] 7. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
 
 ## Questions and answers
 
