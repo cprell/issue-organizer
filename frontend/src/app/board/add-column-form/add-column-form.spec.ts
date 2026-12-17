@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddColumnForm } from './add-column-form';
-import { BoardService } from './board-service';
+import { BoardService } from '../data/board-service';
 
 describe('AddColumnForm', () => {
   let fixture: ComponentFixture<AddColumnForm>;

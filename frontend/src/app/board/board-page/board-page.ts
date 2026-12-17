@@ -1,10 +1,10 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { AddColumnForm } from './add-column-form';
-import { BoardColumn } from './board-column';
-import { BoardService } from './board-service';
-import { Column } from './column';
+import { AddColumnForm } from '../add-column-form/add-column-form';
+import { BoardColumn } from '../board-column/board-column';
+import { BoardService } from '../data/board-service';
+import { Column } from '../data/column';
 
 /** The board: its columns from left to right, followed by the form for a new column. */
 @Component({

@@ -6,7 +6,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BoardPage } from './board-page';
-import { Column } from './column';
+import { Column } from '../data/column';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };

@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BoardColumn } from './board-column';
-import { BoardService } from './board-service';
-import { Column } from './column';
+import { BoardService } from '../data/board-service';
+import { Column } from '../data/column';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 
@@ -89,6 +89,17 @@ describe('BoardColumn', () => {
       expect(renameColumn).not.toHaveBeenCalled();
       expect(input()).toBeNull();
       expect(document.activeElement).toBe(button('Umbenennen'));
+    });
+
+    it('keeps the typed name when another column moves', async () => {
+      await click('Umbenennen');
+      await type('Backlog');
+
+      // Moving columns renumbers them, so this column arrives as a new object.
+      fixture.componentRef.setInput('column', { ...todo, position: 1 });
+      await fixture.whenStable();
+
+      expect(input()?.value).toBe('Backlog');
     });
 
     it('rejects a blank name', async () => {

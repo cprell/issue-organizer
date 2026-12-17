@@ -6,6 +6,6 @@ export const routes: Routes = [
     path: 'board',
     title: 'Board',
     // Lazy loading: the board code is downloaded only when this route is opened.
-    loadComponent: () => import('./board/board-page').then((m) => m.BoardPage),
+    loadComponent: () => import('./board/board-page/board-page').then((m) => m.BoardPage),
   },
 ];

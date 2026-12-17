@@ -29,6 +29,8 @@ Split the flat feature folders (`board/` in the backend with 15 classes, `board/
   ```
   *Alternative:* `components/` and `services/` folders, which group by kind of file instead of by what the code does.
 - **Abstract base exceptions in `de.chrisp.backend.shared.exception`**: `NotFoundException` (404), `InvalidInputException` (400), `ConflictException` (409). Feature exceptions extend them, `ApiExceptionHandler` handles only the three. Abstract, so code throws a specific subclass that names the problem. They describe what went wrong, not HTTP, so the service stays free of web code. *Alternatives:* `@ResponseStatus` on each exception or Spring's `ErrorResponseException` (puts HTTP status codes into the service layer); listing each exception in the handler (grows with every feature).
+- **`BoardColumn` split into two children**, in sub-folders of `board-column/` because only it uses them: `ColumnRenameForm` (the inline form) and `ColumnDeleteConfirm` (the question and the delete call). `BoardColumn` keeps the buttons and one `mode` signal (`buttons`, `renaming`, `confirmingDelete`) instead of two booleans that could both be true. It also keeps the focus handling, because the buttons it focuses are its own. Each child focuses its own first element on creation. *Alternatives:* a third child for the button row (the parent would then have to reach into it to put the focus back); siblings in `board/` (they would look usable elsewhere).
+- **The rename form's model is a `linkedSignal` of the column's name**, because inputs are not set in the constructor. It depends on a `computed` of the name only, not on the `Column` object, so a move elsewhere on the board does not wipe what the user typed (covered by a test).
 - **Move with `git mv`**, so Git shows renames and `git log --follow` keeps the history of each file.
 - **One commit per step**, moves without other edits where possible, so the diff is easy to review.
 
@@ -36,8 +38,8 @@ Split the flat feature folders (`board/` in the backend with 15 classes, `board/
 
 - [x] 1. Backend: move classes and tests into `domain`, `service`, `exception`, `web`, `web/dto`; fix imports; `./mvnw test`
 - [x] 2. Backend: base exceptions so `ApiExceptionHandler` no longer lists each feature exception
-- [ ] 3. Frontend: folder per component, `data/`, `shared/`; fix imports and the lazy route; tests, lint, build
-- [ ] 4. Frontend (optional, see questions): split `BoardColumn` (148 lines TS, 133 lines HTML) into smaller components
+- [x] 3. Frontend: folder per component, `data/`, `shared/`; fix imports and the lazy route; tests, lint, build
+- [x] 4. Frontend: split `BoardColumn` into `ColumnRenameForm` and `ColumnDeleteConfirm` (done together with step 3, as the user asked)
 - [ ] 5. Wrap-up: `CLAUDE.md` layout and conventions, full check, pull request against `develop`
 
 ## Questions and answers
