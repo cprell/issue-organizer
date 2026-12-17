@@ -58,4 +58,41 @@ describe('BoardService', () => {
     await expect(created).rejects.toMatchObject({ status: 409 });
     expect(service.columns.value()).toEqual([todo]);
   });
+
+  it('renames a column in the loaded list', async () => {
+    await loadColumns([todo, done]);
+
+    const renamed = service.renameColumn(10, 'Backlog');
+    const request = http.expectOne({ method: 'PATCH', url: '/api/columns/10' });
+    expect(request.request.body).toEqual({ name: 'Backlog' });
+    request.flush({ ...todo, name: 'Backlog' });
+    await renamed;
+
+    expect(service.columns.value().map((c) => c.name)).toEqual(['Backlog', 'Done']);
+  });
+
+  it('removes a deleted column and closes the gap in the positions', async () => {
+    const review: Column = { id: 12, boardId: 1, name: 'Review', position: 2 };
+    await loadColumns([todo, done, review]);
+
+    const deleted = service.deleteColumn(11);
+    http
+      .expectOne({ method: 'DELETE', url: '/api/columns/11' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await deleted;
+
+    expect(service.columns.value()).toEqual([todo, { ...review, position: 1 }]);
+  });
+
+  it('treats a column that is already gone as deleted', async () => {
+    await loadColumns([todo, done]);
+
+    const deleted = service.deleteColumn(11);
+    http
+      .expectOne({ method: 'DELETE', url: '/api/columns/11' })
+      .flush(null, { status: 404, statusText: 'Not Found' });
+
+    await expect(deleted).resolves.toBeUndefined();
+    expect(service.columns.value()).toEqual([todo]);
+  });
 });

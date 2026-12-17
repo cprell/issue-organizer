@@ -1,5 +1,5 @@
 <div class="p-6">
-  <h1 class="mb-6 text-2xl font-bold">Board</h1>
+  <h1 #heading tabindex="-1" class="mb-6 text-2xl font-bold focus:outline-none">Board</h1>
 
   @if (columns.error()) {
     <div
@@ -22,7 +22,7 @@
       @if (columns.value().length > 0) {
         <ol class="flex items-start gap-4" aria-label="Spalten">
           @for (column of columns.value(); track column.id) {
-            <li><app-board-column [column]="column" /></li>
+            <li><app-board-column [column]="column" (deleted)="focusHeading()" /></li>
           }
         </ol>
       } @else {

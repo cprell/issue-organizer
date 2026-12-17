@@ -1,9 +1,7 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, maxLength, validate } from '@angular/forms/signals';
+import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { BoardService } from './board-service';
-
-const MAX_NAME_LENGTH = 100;
+import { ColumnNameModel, columnErrorMessage, columnNameSchema } from './column-name';
 
 /** Form at the end of the board that adds a column. */
 @Component({
@@ -42,54 +40,32 @@ const MAX_NAME_LENGTH = 100;
 export class AddColumnForm {
   private readonly board = inject(BoardService);
 
-  private readonly model = signal({ name: '' });
+  private readonly model = signal<ColumnNameModel>({ name: '' });
 
-  protected readonly columnForm = form(
-    this.model,
-    (path) => {
-      validate(path.name, ({ value }) =>
-        value().trim() ? undefined : { kind: 'blank', message: 'Bitte gib einen Namen ein.' },
-      );
-      maxLength(path.name, MAX_NAME_LENGTH, {
-        message: `Höchstens ${MAX_NAME_LENGTH} Zeichen.`,
-      });
-    },
-    {
-      submission: {
-        // Runs only when the field validators pass. Errors returned here are shown like
-        // validation errors until the user edits the field again.
-        action: async (fields) => {
-          try {
-            await this.board.createColumn(fields.name().value().trim());
-            this.model.set({ name: '' });
-            fields().reset();
-            return undefined;
-          } catch (error) {
-            return { kind: 'server', message: messageFor(error), fieldTree: fields.name };
-          }
-        },
+  protected readonly columnForm = form(this.model, columnNameSchema, {
+    submission: {
+      // Runs only when the field validators pass. Errors returned here are shown like
+      // validation errors until the user edits the field again.
+      action: async (fields) => {
+        try {
+          await this.board.createColumn(fields.name().value().trim());
+          this.model.set({ name: '' });
+          fields().reset();
+          return undefined;
+        } catch (error) {
+          return {
+            kind: 'server',
+            message: columnErrorMessage(error, 'Die Spalte konnte nicht angelegt werden.'),
+            fieldTree: fields.name,
+          };
+        }
       },
     },
-  );
+  });
 
   protected readonly showError = computed(
     () => this.columnForm.name().touched() && this.columnForm.name().invalid(),
   );
 
   protected readonly errorMessage = computed(() => this.columnForm.name().errors()[0]?.message);
-}
-
-function messageFor(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 409) {
-      return 'Eine Spalte mit diesem Namen gibt es schon.';
-    }
-    if (error.status === 400) {
-      return 'Dieser Name ist ungültig.';
-    }
-    if (error.status === 0 || error.status >= 500) {
-      return 'Der Server ist nicht erreichbar. Läuft das Backend?';
-    }
-  }
-  return 'Die Spalte konnte nicht angelegt werden.';
 }

@@ -1,0 +1,103 @@
+<section
+  class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-slate-100 p-3"
+  [attr.aria-labelledby]="headingId()"
+>
+  <!-- Stays in the DOM while editing (visually hidden) so the section keeps its name. -->
+  <h2 [id]="headingId()" class="font-semibold text-slate-900" [class.sr-only]="editing()">
+    {{ column().name }}
+  </h2>
+
+  @if (editing()) {
+    <form [formRoot]="renameForm" class="flex flex-col gap-2">
+      <label [for]="inputId()" class="sr-only">Neuer Name für Spalte {{ column().name }}</label>
+      <input
+        #nameInput
+        [id]="inputId()"
+        type="text"
+        autocomplete="off"
+        [formField]="renameForm.name"
+        [attr.aria-invalid]="showRenameError()"
+        [attr.aria-describedby]="errorId()"
+        (keydown.escape)="stopEditing()"
+        class="rounded border border-slate-400 bg-white px-2 py-1 font-semibold text-slate-900 focus:outline-2 focus:outline-blue-700"
+      />
+      <p [id]="errorId()" class="text-sm text-red-700" aria-live="polite">
+        @if (showRenameError()) {
+          {{ renameErrorMessage() }}
+        }
+      </p>
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          [disabled]="renameForm().submitting()"
+          class="rounded bg-blue-700 px-3 py-1 text-sm font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+        >
+          Speichern
+        </button>
+        <button
+          type="button"
+          (click)="stopEditing()"
+          class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  } @else if (confirmingDelete()) {
+    <div
+      role="group"
+      [attr.aria-labelledby]="headingId() + '-confirm'"
+      (keydown.escape)="cancelDelete()"
+      class="flex flex-col gap-2 rounded border border-red-700 bg-white p-2"
+    >
+      <p [id]="headingId() + '-confirm'" class="text-sm text-slate-900">
+        Spalte „{{ column().name }}“ wirklich löschen?
+      </p>
+      <div class="flex gap-2">
+        <button
+          #keepButton
+          type="button"
+          (click)="cancelDelete()"
+          class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        >
+          Abbrechen
+        </button>
+        <button
+          type="button"
+          [disabled]="deleting()"
+          (click)="confirmDelete()"
+          class="rounded bg-red-700 px-3 py-1 text-sm font-medium text-white hover:bg-red-800 focus:outline-2 focus:outline-offset-2 focus:outline-red-700 disabled:opacity-60"
+        >
+          Löschen
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="flex gap-2">
+      <button
+        #renameButton
+        type="button"
+        (click)="startEditing()"
+        [attr.aria-label]="'Spalte ' + column().name + ' umbenennen'"
+        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+      >
+        Umbenennen
+      </button>
+      <button
+        #deleteButton
+        type="button"
+        (click)="askToDelete()"
+        [attr.aria-label]="'Spalte ' + column().name + ' löschen'"
+        class="rounded px-2 py-1 text-sm text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+      >
+        Löschen
+      </button>
+    </div>
+  }
+
+  @if (deleteError()) {
+    <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
+  }
+
+  <p class="text-sm text-slate-600">Noch keine Tickets</p>
+</section>
