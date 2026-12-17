@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tickets
+    username: tickets
+    password: tickets
+  jpa:
+    hibernate:
+      ddl-auto: validate
