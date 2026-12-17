@@ -15,7 +15,7 @@ Layout:
 
 Start the database first (from the repo root): `docker compose up -d`
 
-Backend (run in `backend/`; on Windows use `mvnw.cmd` instead of `./mvnw`):
+Backend (run in `backend/`; `./mvnw` works in Git Bash, use `mvnw.cmd` in PowerShell or cmd):
 - Run: `./mvnw spring-boot:run`
 - Build: `./mvnw package`
 - All tests: `./mvnw test`
@@ -31,6 +31,17 @@ Frontend (run in `frontend/`, after `npm install`):
 - All tests: `npm test` (watches for changes; add `-- --watch=false` for a single run)
 - One spec file: `npx ng test --include src/app/board/data/board-service.spec.ts`
 - Format: `npx prettier --write .` (100-character lines, single quotes)
+
+## Known pitfalls
+
+- `npm test` sometimes fails at start for every spec file with "Vitest failed to find the runner". It is not caused by the code: run it again.
+- A service or component that injects `BoardService` also starts its `httpResource` for the columns. In tests of other services (and components that only need the board id) provide a stand-in `{ provide: BoardService, useValue: { boardId: signal(1) } }`; otherwise `whenStable()` times out and `http.verify()` finds an open request.
+- A new `httpResource` on the board page sends one more request in `board-page.spec.ts`; flush it there (see `flushTypes()`).
+- Signal Forms bind `<select>` and `<textarea>` as strings. Keep ids as strings in the form model and convert on submit.
+- To test that a foreign key refuses a delete, use plain SQL (`JdbcTemplate`): Hibernate stops the delete itself before the database sees it.
+- `ticket` references `board_column` and `ticket_type` with `ON DELETE RESTRICT`, so a test that deletes its board must delete the tickets first (see `TicketServiceIntegrationTest`).
+- When checking the running app, wait until the backend answers on port 8080 itself. The dev proxy on 4200 answers 502 while the backend is still starting.
+- On Windows, stopping `./mvnw spring-boot:run` or `ng serve` leaves the Java or Node process running: stop it by the PID listening on 8080 or 4200.
 
 ## How the services connect
 
