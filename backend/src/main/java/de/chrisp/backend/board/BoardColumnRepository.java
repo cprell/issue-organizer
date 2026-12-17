@@ -9,4 +9,9 @@ public interface BoardColumnRepository extends JpaRepository<BoardColumn, Long> 
 	List<BoardColumn> findByBoardIdOrderByPositionAsc(Long boardId);
 
 	long countByBoardId(Long boardId);
+
+	boolean existsByBoardIdAndNameIgnoreCase(Long boardId, String name);
+
+	/** Like {@link #existsByBoardIdAndNameIgnoreCase}, but ignores the column being renamed. */
+	boolean existsByBoardIdAndNameIgnoreCaseAndIdNot(Long boardId, String name, Long columnId);
 }
