@@ -22,7 +22,7 @@ Backend (run in `backend/`; on Windows use `mvnw.cmd` instead of `./mvnw`):
 - One test class: `./mvnw test -Dtest=BackendApplicationTests`
 - One test method: `./mvnw test -Dtest=BackendApplicationTests#contextLoads`
 
-Backend tests start the full Spring context, so Postgres must be running for them to pass.
+Backend tests that touch the database get a throwaway Postgres 17 from Testcontainers (`src/test/java/de/chrisp/backend/TestcontainersConfiguration.java`, pulled in with `@Import`). Docker must be running; the compose database is not used by tests. `@DataJpaTest` classes also need `@AutoConfigureTestDatabase(replace = NONE)`, or Spring swaps in an in-memory database.
 
 Frontend (run in `frontend/`, after `npm install`):
 - Dev server: `npm start` (http://localhost:4200)
