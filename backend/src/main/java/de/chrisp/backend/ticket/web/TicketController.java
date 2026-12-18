@@ -40,7 +40,7 @@ public class TicketController {
 	public ResponseEntity<TicketResponse> createTicket(
 			@PathVariable long columnId, @Valid @RequestBody CreateTicketRequest request) {
 		Ticket ticket = service.createTicket(
-				columnId, request.title(), request.content(), request.typeId());
+				columnId, request.title(), request.summary(), request.content(), request.typeId());
 		return ResponseEntity
 				.created(URI.create("/api/tickets/" + ticket.getId()))
 				.body(TicketResponse.from(ticket));
@@ -55,7 +55,7 @@ public class TicketController {
 	public TicketResponse updateTicket(
 			@PathVariable long ticketId, @Valid @RequestBody UpdateTicketRequest request) {
 		return TicketResponse.from(service.updateTicket(
-				ticketId, request.title(), request.content(), request.typeId()));
+				ticketId, request.title(), request.summary(), request.content(), request.typeId()));
 	}
 
 	@DeleteMapping("/tickets/{ticketId}")

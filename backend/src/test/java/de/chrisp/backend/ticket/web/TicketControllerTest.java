@@ -59,19 +59,20 @@ class TicketControllerTest {
 				.andExpect(jsonPath("$[0].columnId").value(10))
 				.andExpect(jsonPath("$[0].typeId").value(20))
 				.andExpect(jsonPath("$[0].title").value("Crash"))
+				.andExpect(jsonPath("$[0].summary").value("Short"))
 				.andExpect(jsonPath("$[0].content").value("Steps"))
 				.andExpect(jsonPath("$[0].position").value(0));
 	}
 
 	@Test
 	void createsTicket() throws Exception {
-		when(service.createTicket(10L, "Crash", "Steps", 20L))
+		when(service.createTicket(10L, "Crash", "Short", "Steps", 20L))
 				.thenReturn(ticket(30L, todo, "Crash", 2));
 
 		mvc.perform(post("/api/columns/10/tickets")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{ "title": "Crash", "content": "Steps", "typeId": 20 }
+								{ "title": "Crash", "summary": "Short", "content": "Steps", "typeId": 20 }
 								"""))
 				.andExpect(status().isCreated())
 				.andExpect(header().string("Location", "/api/tickets/30"))
@@ -89,12 +90,25 @@ class TicketControllerTest {
 				.andExpect(jsonPath("$.errors.title").exists())
 				.andExpect(jsonPath("$.errors.typeId").exists());
 
-		verify(service, never()).createTicket(anyLong(), any(), any(), anyLong());
+		verify(service, never()).createTicket(anyLong(), any(), any(), any(), anyLong());
+	}
+
+	@Test
+	void rejectsTicketWithTooLongSummary() throws Exception {
+		mvc.perform(post("/api/columns/10/tickets")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{ "title": "Crash", "summary": "%s", "typeId": 20 }
+								""".formatted("x".repeat(141))))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors.summary").exists());
+
+		verify(service, never()).createTicket(anyLong(), any(), any(), any(), anyLong());
 	}
 
 	@Test
 	void answers404WhenColumnIsUnknown() throws Exception {
-		when(service.createTicket(99L, "Crash", null, 20L))
+		when(service.createTicket(99L, "Crash", null, null, 20L))
 				.thenThrow(new ColumnNotFoundException(99L));
 
 		mvc.perform(post("/api/columns/99/tickets")
@@ -124,13 +138,13 @@ class TicketControllerTest {
 
 	@Test
 	void updatesTicket() throws Exception {
-		when(service.updateTicket(30L, "Crash", "Steps", 20L))
+		when(service.updateTicket(30L, "Crash", "Short", "Steps", 20L))
 				.thenReturn(ticket(30L, todo, "Crash", 0));
 
 		mvc.perform(patch("/api/tickets/30")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{ "title": "Crash", "content": "Steps", "typeId": 20 }
+								{ "title": "Crash", "summary": "Short", "content": "Steps", "typeId": 20 }
 								"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.title").value("Crash"));
@@ -146,7 +160,7 @@ class TicketControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errors.title").exists());
 
-		verify(service, never()).updateTicket(anyLong(), any(), any(), anyLong());
+		verify(service, never()).updateTicket(anyLong(), any(), any(), any(), anyLong());
 	}
 
 	@Test
@@ -199,7 +213,7 @@ class TicketControllerTest {
 	}
 
 	private Ticket ticket(long id, BoardColumn column, String title, int position) {
-		return withId(new Ticket(column, bug, title, "Steps", position), id);
+		return withId(new Ticket(column, bug, title, "Short", "Steps", position), id);
 	}
 
 	private static <T> T withId(T entity, long id) {
