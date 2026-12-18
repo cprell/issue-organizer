@@ -26,12 +26,13 @@ Branch: `feature/screenshots`, created from `develop` before step 1.
 - Step 1: `AddTicketForm` was moved (`git mv`) to `board-column/create-ticket-dialog/`. The title gets the focus through the CDK Dialog's default `autoFocus` (first tabbable element), and the CDK gives the focus back to the "+ Ticket hinzufügen" button on close, so the component needs no focus code. The first type is chosen when the dialog opens; the types are loaded long before in practice.
 
 - Step 1a: the convention "never by color alone" gets an exception for invalid fields (owner's choice); the message stays as `sr-only` text for screen readers. Server errors were the same field messages before; now they are toasts, since a red border does not explain them. `MarkdownEditor` takes the form's `touched`, so its border turns red only after the field was left, like the others.
+- Step 2: the MIME type is stored as a string (`content_type`), checked by a CHECK constraint; the service will pick it from the file's first bytes. No file name and no size column: neither is needed to serve an image (the size is `octet_length(data)`). `data` is loaded with the entity; lazy loading of one column would need bytecode enhancement.
 
 ## Steps
 
 - [x] 1. `CreateTicketDialog` replaces the inline `AddTicketForm`; both dialogs wide; component tests
 - [x] 1a. Intermediate step (owner's request): invalid fields show a red border instead of a message; required fields get `*`; server errors become toasts (`ToastService`, `ToastHost`) in all forms and for failed moves, deletes and ticked tasks
-- [ ] 2. Flyway `V4__create_image.sql`, entity `Image` and `ImageRepository` in a new feature package `de.chrisp.backend.image`; `@DataJpaTest`
+- [x] 2. Flyway `V4__create_image.sql`, entity `Image` and `ImageRepository` in a new feature package `de.chrisp.backend.image`; `@DataJpaTest`
 - [ ] 3. `ImageService`: store (board exists, type by magic number, size) and load; exceptions; Mockito tests
 - [ ] 4. `ImageController` with DTO, multipart config and the 413 handler; `@WebMvcTest`, try it with `curl`
 - [ ] 5. Frontend `ImageService.upload()`; placeholder insert and replace as pure functions in `markdown-format.ts`; unit tests
