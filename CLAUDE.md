@@ -57,7 +57,7 @@ Database schema: Hibernate runs with `ddl-auto: validate`, so it never creates o
 
 ## API
 
-All endpoints live under `/api`. Bodies are JSON; errors are RFC 9457 problem details (`application/problem+json`) from `backend/src/main/java/de/chrisp/backend/web/ApiExceptionHandler.java`. Validation errors (400) add `errors`, a map of field name to message.
+All endpoints live under `/api`. springdoc-openapi describes them from the controllers: Swagger UI at http://localhost:8080/swagger-ui.html, the OpenAPI JSON at `/v3/api-docs` (title in `web/OpenApiConfig`). Bodies are JSON; errors are RFC 9457 problem details (`application/problem+json`) from `backend/src/main/java/de/chrisp/backend/web/ApiExceptionHandler.java`. Validation errors (400) add `errors`, a map of field name to message.
 
 | Method | Path | Body | Success |
 |---|---|---|---|
