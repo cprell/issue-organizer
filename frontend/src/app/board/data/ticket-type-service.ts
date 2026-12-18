@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Service, computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BoardService } from './board-service';
+import { BoardService, boardUrl } from './board-service';
 import { TicketType, TypeColor } from './ticket-type';
 
 /** Holds the ticket types of the current board and talks to the backend about them. */
@@ -12,8 +12,10 @@ export class TicketTypeService {
 
   /** Loads the types whenever the board changes; sorted by name, like the backend sends them. */
   readonly types = httpResource<TicketType[]>(
-    () => `/api/boards/${this.board.boardId()}/ticket-types`,
-    { defaultValue: [] },
+    () => boardUrl(this.board.boardId(), '/ticket-types'),
+    {
+      defaultValue: [],
+    },
   );
 
   /**

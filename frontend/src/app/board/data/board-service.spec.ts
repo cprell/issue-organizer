@@ -18,6 +18,7 @@ describe('BoardService', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(BoardService);
+    service.boardId.set(1); // the board page sets it from the route
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -28,6 +29,14 @@ describe('BoardService', () => {
     http.expectOne('/api/boards/1/columns').flush(columns);
     await TestBed.inject(ApplicationRef).whenStable();
   }
+
+  it('sends no request without a board', async () => {
+    service.boardId.set(undefined);
+    TestBed.tick();
+
+    http.expectNone((request) => request.url.startsWith('/api/boards'));
+    expect(service.columns.value()).toEqual([]);
+  });
 
   it('loads the columns of the board', async () => {
     await loadColumns([todo, done]);

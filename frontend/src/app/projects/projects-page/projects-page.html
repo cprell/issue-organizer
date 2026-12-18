@@ -1,0 +1,62 @@
+<div class="mx-auto flex max-w-5xl flex-col gap-6 p-6">
+  <header class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold">Projekte</h1>
+    <app-theme-toggle />
+  </header>
+
+  <form [formRoot]="createForm" class="flex max-w-md flex-col gap-1">
+    <label for="new-project-name" class="text-sm font-medium text-ink"
+      >Neues Projekt<span aria-hidden="true">*</span></label
+    >
+    <div class="flex gap-2">
+      <input
+        id="new-project-name"
+        type="text"
+        autocomplete="off"
+        [formField]="createForm.name"
+        [attr.aria-invalid]="showError()"
+        aria-describedby="new-project-error"
+        aria-required="true"
+        class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
+      />
+      <button
+        type="submit"
+        [disabled]="createForm().submitting()"
+        class="rounded bg-accent px-3 py-1 font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+      >
+        Anlegen
+      </button>
+    </div>
+    <p id="new-project-error" class="sr-only" aria-live="polite">
+      @if (showError()) {
+        {{ errorMessage() }}
+      }
+    </p>
+  </form>
+
+  @if (projects.error()) {
+    <div
+      role="alert"
+      class="flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-4 text-danger"
+    >
+      <p>Die Projekte konnten nicht geladen werden. Läuft das Backend?</p>
+      <button
+        type="button"
+        (click)="projects.reload()"
+        class="rounded border border-danger-line px-3 py-1 font-medium hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+      >
+        Erneut versuchen
+      </button>
+    </div>
+  } @else if (projects.isLoading() && projects.value().length === 0) {
+    <p class="text-ink-muted">Projekte werden geladen …</p>
+  } @else if (projects.value().length === 0) {
+    <p class="text-ink-muted">Noch keine Projekte. Lege oben das erste an.</p>
+  } @else {
+    <ul aria-label="Projekte" class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
+      @for (project of projects.value(); track project.id) {
+        <li><app-project-card [project]="project" /></li>
+      }
+    </ul>
+  }
+</div>

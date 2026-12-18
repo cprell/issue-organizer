@@ -10,7 +10,10 @@ import java.time.Instant;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-/** A board groups columns and, later, tickets. Maps the {@code board} table. */
+/**
+ * A board groups columns, ticket types, tickets and images. The UI calls it a project. Maps the
+ * {@code board} table.
+ */
 @Entity
 @Table(name = "board")
 public class Board {
@@ -36,6 +39,10 @@ public class Board {
 
 	public Board(String name) {
 		this.name = name;
+	}
+
+	public void rename(String newName) {
+		this.name = newName;
 	}
 
 	public Long getId() {
