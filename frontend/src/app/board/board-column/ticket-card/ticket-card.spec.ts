@@ -45,14 +45,14 @@ describe('TicketCard', () => {
   });
 
   it('is tinted in the color of its type', () => {
-    expect(element.querySelector('article')?.className).toContain('border-l-red-600');
+    expect(element.querySelector('article')?.className).toContain('border-l-type-red-mark');
   });
 
   it('is gray and without label while its type is unknown', async () => {
     fixture.componentRef.setInput('ticket', { ...crash, typeId: 99 });
     await fixture.whenStable();
 
-    expect(element.querySelector('article')?.className).toContain('border-l-slate-500');
+    expect(element.querySelector('article')?.className).toContain('border-l-type-gray-mark');
     expect(element.querySelector('app-type-label')).toBeNull();
   });
 });

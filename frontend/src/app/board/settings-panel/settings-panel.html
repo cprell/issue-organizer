@@ -1,0 +1,23 @@
+<!-- Two columns on wide screens: columns on the left, ticket types on the right. -->
+<div class="grid gap-6 rounded-lg border border-line bg-card p-4 lg:grid-cols-[18rem_1fr]">
+  <section aria-labelledby="settings-columns-heading" class="flex flex-col gap-3">
+    <h2 id="settings-columns-heading" class="font-semibold text-ink">Spalten</h2>
+    <app-add-column-form />
+  </section>
+
+  <section aria-labelledby="settings-types-heading" class="flex flex-col gap-3">
+    <h2 id="settings-types-heading" class="font-semibold text-ink">Ticket-Typen</h2>
+    <!-- value() throws while the resource is in an error state; the board page shows the alert. -->
+    @if (types.error()) {
+      <p class="text-sm text-danger">Die Ticket-Typen konnten nicht geladen werden.</p>
+    } @else {
+      <!-- As many cards per row as fit. -->
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+        @for (type of types.value(); track type.id) {
+          <li><app-type-settings-row [type]="type" /></li>
+        }
+        <li><app-add-type-form /></li>
+      </ul>
+    }
+  </section>
+</div>

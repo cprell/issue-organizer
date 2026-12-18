@@ -1,0 +1,40 @@
+<!-- Same card shape as a type row, so it sits in the same grid. -->
+<form
+  [formRoot]="typeForm"
+  class="flex h-full flex-col gap-2 rounded-lg border border-dashed border-line-strong p-2"
+>
+  <label for="new-type-name" class="text-sm font-medium text-ink">Neuer Typ</label>
+  <div class="flex gap-2">
+    <input
+      id="new-type-name"
+      type="text"
+      autocomplete="off"
+      [formField]="typeForm.name"
+      [attr.aria-invalid]="showError()"
+      aria-describedby="new-type-error"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+    />
+    <label for="new-type-color" class="sr-only">Farbe des neuen Typs</label>
+    <select
+      id="new-type-color"
+      [formField]="typeForm.color"
+      class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+    >
+      @for (option of colorOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+  <button
+    type="submit"
+    [disabled]="typeForm().submitting()"
+    class="self-end rounded bg-accent px-3 py-1 text-sm font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+  >
+    Hinzufügen
+  </button>
+  <p id="new-type-error" class="text-sm text-danger" aria-live="polite">
+    @if (showError()) {
+      {{ errorMessage() }}
+    }
+  </p>
+</form>

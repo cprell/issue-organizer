@@ -1,16 +1,20 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
-import { AddColumnForm } from '../add-column-form/add-column-form';
 import { BoardColumn } from '../board-column/board-column';
 import { BoardService } from '../data/board-service';
 import { Column } from '../data/column';
 import { TicketService } from '../data/ticket-service';
-import { SettingsBar } from '../settings-bar/settings-bar';
+import { TicketTypeService } from '../data/ticket-type-service';
+import { SettingsPanel } from '../settings-panel/settings-panel';
+import { ThemeToggle } from '../../theme/theme-toggle/theme-toggle';
 
-/** The board: its columns from left to right, followed by the form for a new column. */
+/**
+ * The board: a header with the theme and settings buttons, the settings panel and the columns
+ * from left to right.
+ */
 @Component({
   selector: 'app-board-page',
-  imports: [AddColumnForm, BoardColumn, CdkDrag, CdkDropList, SettingsBar],
+  imports: [BoardColumn, CdkDrag, CdkDropList, SettingsPanel, ThemeToggle],
   templateUrl: './board-page.html',
 })
 export class BoardPage {
@@ -18,7 +22,17 @@ export class BoardPage {
 
   protected readonly columns = this.board.columns;
   protected readonly tickets = inject(TicketService).tickets;
+  protected readonly types = inject(TicketTypeService).types;
   protected readonly moveError = signal<string | undefined>(undefined);
+  protected readonly settingsOpen = signal(false);
+
+  protected toggleSettings(): void {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  protected openSettings(): void {
+    this.settingsOpen.set(true);
+  }
 
   /** A column was dragged to another place. */
   protected drop(event: CdkDragDrop<unknown>): void {

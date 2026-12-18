@@ -1,5 +1,5 @@
 <article
-  class="flex flex-col gap-2 rounded border border-l-4 border-slate-300 p-2 text-slate-900 shadow-sm"
+  class="flex flex-col gap-2 rounded border border-l-4 border-line p-2 text-ink shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
   [class]="cardClass()"
   [attr.aria-labelledby]="'ticket-' + ticket().id + '-title'"
 >
@@ -9,7 +9,7 @@
       type="button"
       (click)="openDetails.emit()"
       aria-haspopup="dialog"
-      class="text-left hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+      class="text-left hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-focus"
     >
       {{ ticket().title }}
     </button>
@@ -19,6 +19,6 @@
   }
   @if (ticket().summary) {
     <!-- At most 140 characters, so it is shown in full. -->
-    <p class="text-sm break-words text-slate-700">{{ ticket().summary }}</p>
+    <p class="text-sm break-words text-ink-muted">{{ ticket().summary }}</p>
   }
 </article>
