@@ -43,7 +43,7 @@ Branch: `feature/screenshots`, created from `develop` before step 1.
 - [x] 4a. Intermediate step (owner's request): springdoc-openapi 3.3.0 for Swagger UI; test that `/v3/api-docs` lists the endpoints
 - [x] 5. Frontend `ImageService.upload()`; placeholder insert and replace as pure functions in `markdown-format.ts`; unit tests
 - [x] 6. `MarkdownEditor`: paste, drop and "Bild" button, upload with placeholder, error message; images in the view open in a new tab; component tests
-- [ ] 7. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
+- [x] 7. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
 
 ## Questions
 
