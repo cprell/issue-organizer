@@ -54,17 +54,32 @@
       }
     </select>
 
+    <label [for]="idPrefix() + '-summary'" class="text-sm font-medium text-slate-900"
+      >Zusammenfassung
+      <span class="font-normal text-slate-600">(optional, für die Karte)</span></label
+    >
+    <input
+      [id]="idPrefix() + '-summary'"
+      type="text"
+      autocomplete="off"
+      [formField]="ticketForm.summary"
+      [attr.aria-invalid]="!!summaryError()"
+      [attr.aria-describedby]="idPrefix() + '-summary-error'"
+      class="rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
+    />
+    <p [id]="idPrefix() + '-summary-error'" class="text-sm text-red-700" aria-live="polite">
+      {{ summaryError() }}
+    </p>
+
     <label [for]="idPrefix() + '-content'" class="text-sm font-medium text-slate-900"
       >Inhalt <span class="font-normal text-slate-600">(optional)</span></label
     >
-    <textarea
-      [id]="idPrefix() + '-content'"
-      rows="3"
+    <app-markdown-editor
+      [inputId]="idPrefix() + '-content'"
+      [describedBy]="idPrefix() + '-content-error'"
+      [rows]="3"
       [formField]="ticketForm.content"
-      [attr.aria-invalid]="!!contentError()"
-      [attr.aria-describedby]="idPrefix() + '-content-error'"
-      class="rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
-    ></textarea>
+    />
     <p [id]="idPrefix() + '-content-error'" class="text-sm text-red-700" aria-live="polite">
       {{ contentError() }}
     </p>

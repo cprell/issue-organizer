@@ -14,6 +14,8 @@ import {
 import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
+import { MarkdownEditor } from '../../shared/markdown/markdown-editor/markdown-editor';
+import { MarkdownView } from '../../shared/markdown/markdown-view/markdown-view';
 import { TicketFormModel, ticketErrorMessage, ticketFormSchema } from '../../shared/ticket-form';
 import { TypeLabel } from '../../shared/type-label/type-label';
 
@@ -30,7 +32,7 @@ type Mode = 'view' | 'edit' | 'confirmingDelete';
  */
 @Component({
   selector: 'app-ticket-dialog',
-  imports: [FormField, FormRoot, TypeLabel],
+  imports: [FormField, FormRoot, MarkdownEditor, MarkdownView, TypeLabel],
   templateUrl: './ticket-dialog.html',
   host: {
     class:
@@ -70,6 +72,7 @@ export class TicketDialog {
     const ticket = this.ticket();
     return {
       title: ticket?.title ?? '',
+      summary: ticket?.summary ?? '',
       content: ticket?.content ?? '',
       typeId: ticket ? String(ticket.typeId) : '',
     };
@@ -81,6 +84,7 @@ export class TicketDialog {
         try {
           await this.ticketService.updateTicket(this.data.ticketId, {
             title: fields.title().value().trim(),
+            summary: fields.summary().value().trim(),
             content: fields.content().value(),
             typeId: Number(fields.typeId().value()),
           });
@@ -99,6 +103,10 @@ export class TicketDialog {
 
   protected readonly titleError = computed(() =>
     this.editForm.title().touched() ? this.editForm.title().errors()[0]?.message : undefined,
+  );
+
+  protected readonly summaryError = computed(() =>
+    this.editForm.summary().touched() ? this.editForm.summary().errors()[0]?.message : undefined,
   );
 
   protected readonly contentError = computed(() =>

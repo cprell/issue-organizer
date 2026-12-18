@@ -15,7 +15,8 @@ const crash: Ticket = {
   columnId: 10,
   typeId: 1,
   title: 'Crash',
-  content: 'Line 1\nLine 2',
+  summary: 'Freezes at start',
+  content: '## Steps\n\n- start the game',
   position: 0,
 };
 
@@ -89,13 +90,15 @@ describe('TicketDialog', () => {
     await fixture.whenStable();
   }
 
-  it('shows the whole ticket with its type', () => {
+  it('shows the whole ticket with its type and the content as Markdown', () => {
     expect(element.querySelector('h2')?.textContent?.trim()).toBe('Crash');
     expect(element.querySelector('app-type-label')?.textContent?.trim()).toBe('Bug');
-    expect(element.textContent).toContain('Line 1\nLine 2');
+    expect(element.textContent).toContain('Freezes at start');
+    expect(element.querySelector('app-markdown-view h2')?.textContent).toBe('Steps');
+    expect(element.querySelector('app-markdown-view li')?.textContent).toBe('start the game');
   });
 
-  it('edits title, type and content', async () => {
+  it('edits title, summary, type and content', async () => {
     updateTicket.mockImplementation(async (_id: number, draft) => {
       tickets.set([{ ...crash, ...draft }]);
     });
@@ -103,12 +106,14 @@ describe('TicketDialog', () => {
     expect(document.activeElement).toBe(field('title'));
 
     await edit('title', ' Freeze ');
+    await edit('summary', ' Short ');
     await edit('type', '3');
     await edit('content', 'New text');
     await click('Speichern');
 
     expect(updateTicket).toHaveBeenCalledWith(30, {
       title: 'Freeze',
+      summary: 'Short',
       content: 'New text',
       typeId: 3,
     });

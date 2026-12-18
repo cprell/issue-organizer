@@ -3,6 +3,7 @@ import { maxLength, schema, validate } from '@angular/forms/signals';
 
 /** Same limits as the backend (TicketService). */
 export const MAX_TICKET_TITLE_LENGTH = 200;
+export const MAX_TICKET_SUMMARY_LENGTH = 140;
 export const MAX_TICKET_CONTENT_LENGTH = 10_000;
 
 /**
@@ -11,6 +12,7 @@ export const MAX_TICKET_CONTENT_LENGTH = 10_000;
  */
 export interface TicketFormModel {
   title: string;
+  summary: string;
   content: string;
   typeId: string;
 }
@@ -22,6 +24,9 @@ export const ticketFormSchema = schema<TicketFormModel>((path) => {
   );
   maxLength(path.title, MAX_TICKET_TITLE_LENGTH, {
     message: `Höchstens ${MAX_TICKET_TITLE_LENGTH} Zeichen.`,
+  });
+  maxLength(path.summary, MAX_TICKET_SUMMARY_LENGTH, {
+    message: `Höchstens ${MAX_TICKET_SUMMARY_LENGTH} Zeichen.`,
   });
   maxLength(path.content, MAX_TICKET_CONTENT_LENGTH, {
     message: `Höchstens ${MAX_TICKET_CONTENT_LENGTH} Zeichen.`,

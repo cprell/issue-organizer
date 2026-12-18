@@ -41,13 +41,16 @@ describe('AddTicketForm', () => {
     await fixture.whenStable();
   }
 
-  async function fill(title: string, typeId: string, content = '') {
+  async function fill(title: string, typeId: string, content = '', summary = '') {
     const titleInput = field<HTMLInputElement>('title');
     titleInput.value = title;
     titleInput.dispatchEvent(new Event('input'));
     const select = field<HTMLSelectElement>('type');
     select.value = typeId;
     select.dispatchEvent(new Event('input'));
+    const summaryInput = field<HTMLInputElement>('summary');
+    summaryInput.value = summary;
+    summaryInput.dispatchEvent(new Event('input'));
     const textarea = field<HTMLTextAreaElement>('content');
     textarea.value = content;
     textarea.dispatchEvent(new Event('input'));
@@ -69,13 +72,28 @@ describe('AddTicketForm', () => {
   it('creates a ticket and stays open with an empty title for the next one', async () => {
     createTicket.mockResolvedValue({});
     await open();
-    await fill(' Crash ', '3', 'Steps');
+    await fill(' Crash ', '3', 'Steps', ' Short ');
 
     await submit();
 
-    expect(createTicket).toHaveBeenCalledWith(10, { title: 'Crash', content: 'Steps', typeId: 3 });
+    expect(createTicket).toHaveBeenCalledWith(10, {
+      title: 'Crash',
+      summary: 'Short',
+      content: 'Steps',
+      typeId: 3,
+    });
     expect(field<HTMLInputElement>('title').value).toBe('');
     expect(field<HTMLSelectElement>('type').value).toBe('3');
+  });
+
+  it('does not send a summary longer than 140 characters', async () => {
+    await open();
+    await fill('Crash', '1', '', 'x'.repeat(141));
+
+    await submit();
+
+    expect(createTicket).not.toHaveBeenCalled();
+    expect(field('summary-error').textContent).toContain('Höchstens 140 Zeichen.');
   });
 
   it('does not send a ticket without title', async () => {

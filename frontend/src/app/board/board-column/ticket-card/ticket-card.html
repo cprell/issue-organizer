@@ -17,9 +17,8 @@
   @if (type(); as ticketType) {
     <div><app-type-label [type]="ticketType" /></div>
   }
-  @if (ticket().content) {
-    <p class="line-clamp-3 text-sm break-words whitespace-pre-line text-slate-700">
-      {{ ticket().content }}
-    </p>
+  @if (ticket().summary) {
+    <!-- At most 140 characters, so it is shown in full. -->
+    <p class="text-sm break-words text-slate-700">{{ ticket().summary }}</p>
   }
 </article>

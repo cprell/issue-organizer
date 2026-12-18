@@ -13,6 +13,7 @@ import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { Column } from '../../data/column';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
+import { MarkdownEditor } from '../../shared/markdown/markdown-editor/markdown-editor';
 import { TicketFormModel, ticketErrorMessage, ticketFormSchema } from '../../shared/ticket-form';
 
 /**
@@ -21,7 +22,7 @@ import { TicketFormModel, ticketErrorMessage, ticketFormSchema } from '../../sha
  */
 @Component({
   selector: 'app-add-ticket-form',
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, MarkdownEditor],
   templateUrl: './add-ticket-form.html',
 })
 export class AddTicketForm {
@@ -37,7 +38,12 @@ export class AddTicketForm {
   private readonly openButton = viewChild<ElementRef<HTMLButtonElement>>('openButton');
   private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
 
-  private readonly model = signal<TicketFormModel>({ title: '', content: '', typeId: '' });
+  private readonly model = signal<TicketFormModel>({
+    title: '',
+    summary: '',
+    content: '',
+    typeId: '',
+  });
 
   protected readonly ticketForm = form(this.model, ticketFormSchema, {
     submission: {
@@ -46,11 +52,12 @@ export class AddTicketForm {
         try {
           await this.tickets.createTicket(this.column().id, {
             title: fields.title().value().trim(),
+            summary: fields.summary().value().trim(),
             content: fields.content().value(),
             typeId: Number(typeId),
           });
           // Keep the type: tickets written in a row are often of one kind.
-          this.model.set({ title: '', content: '', typeId });
+          this.model.set({ title: '', summary: '', content: '', typeId });
           fields().reset();
           this.titleInput()?.nativeElement.focus();
           return undefined;
@@ -69,6 +76,12 @@ export class AddTicketForm {
     this.ticketForm.title().touched() ? this.ticketForm.title().errors()[0]?.message : undefined,
   );
 
+  protected readonly summaryError = computed(() =>
+    this.ticketForm.summary().touched()
+      ? this.ticketForm.summary().errors()[0]?.message
+      : undefined,
+  );
+
   protected readonly contentError = computed(() =>
     this.ticketForm.content().touched()
       ? this.ticketForm.content().errors()[0]?.message
@@ -78,7 +91,12 @@ export class AddTicketForm {
   protected open(): void {
     // Start with the first type, so the common case needs no choice.
     const firstType = this.types.value()[0];
-    this.model.set({ title: '', content: '', typeId: firstType ? String(firstType.id) : '' });
+    this.model.set({
+      title: '',
+      summary: '',
+      content: '',
+      typeId: firstType ? String(firstType.id) : '',
+    });
     this.ticketForm().reset();
     this.isOpen.set(true);
     afterNextRender(() => this.titleInput()?.nativeElement.focus(), { injector: this.injector });
