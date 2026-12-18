@@ -72,3 +72,68 @@ export function prefixLines({ text, start, end }: TextSelection, prefix: string)
     end: end + added,
   };
 }
+
+/**
+ * The text that holds the place of an image while it uploads. The number tells several
+ * uploads apart; the empty URL keeps the preview from requesting anything.
+ */
+export function uploadPlaceholder(uploadId: number): string {
+  return `![Bild wird hochgeladen … (${uploadId})]()`;
+}
+
+/**
+ * Inserts a block (an image placeholder) at the cursor, in place of a selection, on a line of
+ * its own: a line break is added before it unless the cursor is at the start of a line, and
+ * after it unless the cursor is at the end of one. The cursor goes behind the block.
+ */
+export function insertBlock({ text, start, end }: TextSelection, block: string): TextSelection {
+  const before = start === 0 || text[start - 1] === '\n' ? '' : '\n';
+  const after = end === text.length || text[end] === '\n' ? '' : '\n';
+  const inserted = before + block + after;
+  const cursor = start + before.length + block.length;
+  return { text: text.slice(0, start) + inserted + text.slice(end), start: cursor, end: cursor };
+}
+
+/**
+ * Replaces a placeholder with its final text (or removes it with ''). The selection keeps its
+ * place in the text: positions behind the placeholder move by the change in length. Returns
+ * undefined when the placeholder is gone, because the user deleted it meanwhile.
+ */
+export function replacePlaceholder(
+  { text, start, end }: TextSelection,
+  placeholder: string,
+  replacement: string,
+): TextSelection | undefined {
+  const at = text.indexOf(placeholder);
+  if (at === -1) {
+    return undefined;
+  }
+  const shift = replacement.length - placeholder.length;
+  const placeholderEnd = at + placeholder.length;
+  const move = (position: number) => {
+    if (position <= at) {
+      return position;
+    }
+    if (position >= placeholderEnd) {
+      return position + shift;
+    }
+    // Inside the placeholder (the user clicked into it): behind the replacement.
+    return at + replacement.length;
+  };
+  return {
+    text: text.slice(0, at) + replacement + text.slice(placeholderEnd),
+    start: move(start),
+    end: move(end),
+  };
+}
+
+/**
+ * The Markdown of an uploaded image: `![name](/api/images/7)`. The alt text is the file name
+ * without its extension ("Bild" if nothing is left); brackets and backslashes are escaped, so a
+ * name like `a]b.png` cannot end the alt text early.
+ */
+export function imageMarkdown(fileName: string, url: string): string {
+  const name = fileName.replace(/\.[^.]*$/, '').trim() || 'Bild';
+  const alt = name.replace(/[\\[\]]/g, (char) => `\\${char}`);
+  return `![${alt}](${url})`;
+}

@@ -9,3 +9,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  servlet:
+    multipart:
+      # Images up to 10 MB (ImageService.MAX_SIZE_BYTES); Spring's default is 1 MB. Larger
+      # uploads are answered with 413. The request may be a little larger than the file
+      # (form field headers).
+      max-file-size: 10MB
+      max-request-size: 11MB

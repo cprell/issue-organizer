@@ -3,7 +3,9 @@
   [formRoot]="typeForm"
   class="flex h-full flex-col gap-2 rounded-lg border border-dashed border-line-strong p-2"
 >
-  <label for="new-type-name" class="text-sm font-medium text-ink">Neuer Typ</label>
+  <label for="new-type-name" class="text-sm font-medium text-ink"
+    >Neuer Typ<span aria-hidden="true">*</span></label
+  >
   <div class="flex gap-2">
     <input
       id="new-type-name"
@@ -12,7 +14,8 @@
       [formField]="typeForm.name"
       [attr.aria-invalid]="showError()"
       aria-describedby="new-type-error"
-      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+      aria-required="true"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
     />
     <label for="new-type-color" class="sr-only">Farbe des neuen Typs</label>
     <select
@@ -32,7 +35,7 @@
   >
     Hinzufügen
   </button>
-  <p id="new-type-error" class="text-sm text-danger" aria-live="polite">
+  <p id="new-type-error" class="sr-only" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
     }

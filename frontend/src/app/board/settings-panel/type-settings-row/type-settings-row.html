@@ -12,7 +12,8 @@
       [formField]="typeForm.name"
       [attr.aria-invalid]="showError()"
       [attr.aria-describedby]="idPrefix() + '-error'"
-      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+      aria-required="true"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
     />
     <label [for]="idPrefix() + '-color'" class="sr-only">Farbe des Typs {{ type().name }}</label>
     <select
@@ -45,11 +46,9 @@
       Löschen
     </button>
   </div>
-  <p [id]="idPrefix() + '-error'" class="text-sm text-danger" aria-live="polite">
+  <p [id]="idPrefix() + '-error'" class="sr-only" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
-    } @else if (deleteError()) {
-      {{ deleteError() }}
     }
   </p>
   <p class="sr-only" aria-live="polite">

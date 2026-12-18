@@ -2,6 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { AddTypeForm } from './add-type-form';
+import { ToastService } from '../../../toast/toast-service';
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('AddTypeForm', () => {
   let fixture: ComponentFixture<AddTypeForm>;
@@ -61,6 +70,6 @@ describe('AddTypeForm', () => {
 
     await submit('Bug', 'RED');
 
-    expect(errorText()).toBe('Einen Typ mit diesem Namen gibt es schon.');
+    expect(toastText()).toBe('Einen Typ mit diesem Namen gibt es schon.');
   });
 });

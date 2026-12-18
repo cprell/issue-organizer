@@ -2,6 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddColumnForm } from './add-column-form';
 import { BoardService } from '../../data/board-service';
+import { ToastService } from '../../../toast/toast-service';
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('AddColumnForm', () => {
   let fixture: ComponentFixture<AddColumnForm>;
@@ -55,7 +64,7 @@ describe('AddColumnForm', () => {
 
     await submit('Done');
 
-    expect(errorText()).toBe('Eine Spalte mit diesem Namen gibt es schon.');
+    expect(toastText()).toBe('Eine Spalte mit diesem Namen gibt es schon.');
     expect(input().value).toBe('Done');
   });
 });

@@ -1,5 +1,7 @@
 <form [formRoot]="columnForm" class="flex flex-col gap-1">
-  <label for="new-column-name" class="text-sm font-medium text-ink">Neue Spalte</label>
+  <label for="new-column-name" class="text-sm font-medium text-ink"
+    >Neue Spalte<span aria-hidden="true">*</span></label
+  >
   <div class="flex gap-2">
     <input
       id="new-column-name"
@@ -8,7 +10,8 @@
       [formField]="columnForm.name"
       [attr.aria-invalid]="showError()"
       aria-describedby="new-column-error"
-      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+      aria-required="true"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
     />
     <button
       type="submit"
@@ -18,7 +21,7 @@
       Hinzufügen
     </button>
   </div>
-  <p id="new-column-error" class="text-sm text-danger" aria-live="polite">
+  <p id="new-column-error" class="sr-only" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
     }

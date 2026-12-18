@@ -12,6 +12,17 @@
  * (saturation; low means pastel), hue angle.
  */
 @theme {
+  /* The progress bar of a toast shrinks to nothing; ToastHost sets the duration. */
+  --animate-toast-countdown: toast-countdown linear forwards;
+  @keyframes toast-countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
   /* Neutral surfaces, from the page background up to cards and inputs. */
   --color-canvas: oklch(0.975 0.006 80);
   --color-surface: oklch(0.94 0.009 80);

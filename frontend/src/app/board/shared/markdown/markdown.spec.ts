@@ -75,6 +75,18 @@ describe('renderMarkdown', () => {
     expect(href('[Top](#top)')).toBe('#top');
   });
 
+  it('makes an image a link to itself that opens in a new tab', () => {
+    const html = render('![crash screen](/api/images/7 "Start")');
+    const link = html.querySelector('a');
+    const image = link?.querySelector('img');
+
+    expect(link?.getAttribute('href')).toBe('/api/images/7');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(image?.getAttribute('src')).toBe('/api/images/7');
+    expect(image?.getAttribute('alt')).toBe('crash screen');
+    expect(image?.getAttribute('title')).toBe('Start');
+  });
+
   describe('removes everything that could run code', () => {
     it('shows raw HTML as text', () => {
       const html = render('<script>alert(1)</script>\n\n<b>bold</b>');
@@ -88,6 +100,13 @@ describe('renderMarkdown', () => {
       const link = render('[click](javascript:alert(1))').querySelector('a');
 
       expect(link?.getAttribute('href') ?? '').not.toContain('javascript');
+    });
+
+    it('drops javascript: in an image, in its src and in its link', () => {
+      const html = render('![x](javascript:alert(1))');
+
+      expect(html.querySelector('img')?.getAttribute('src') ?? '').not.toContain('javascript');
+      expect(html.querySelector('a')?.getAttribute('href') ?? '').not.toContain('javascript');
     });
 
     it('drops event handlers smuggled into an image', () => {

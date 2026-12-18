@@ -7,6 +7,7 @@ import { TicketType } from '../../data/ticket-type';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { TicketDialog } from './ticket-dialog';
+import { ToastService } from '../../../toast/toast-service';
 
 const bug: TicketType = { id: 1, boardId: 1, name: 'Bug', color: 'RED' };
 const task: TicketType = { id: 3, boardId: 1, name: 'Task', color: 'BLUE' };
@@ -19,6 +20,14 @@ const crash: Ticket = {
   content: '## Steps\n\n- start the game',
   position: 0,
 };
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('TicketDialog', () => {
   let fixture: ComponentFixture<TicketDialog>;
@@ -131,7 +140,7 @@ describe('TicketDialog', () => {
     await click('Speichern');
 
     expect(field('title')).not.toBeNull();
-    expect(element.textContent).toContain('Die Eingaben sind ungültig.');
+    expect(toastText()).toContain('Die Eingaben sind ungültig.');
   });
 
   describe('task lists', () => {
@@ -162,9 +171,7 @@ describe('TicketDialog', () => {
       box(0).click();
       await fixture.whenStable();
 
-      expect(element.querySelector('[role=alert]')?.textContent).toContain(
-        'Der Server ist nicht erreichbar.',
-      );
+      expect(toastText()).toContain('Der Server ist nicht erreichbar.');
     });
   });
 

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { BoardService } from '../../data/board-service';
 import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../../shared/column-name';
 
@@ -11,13 +12,14 @@ import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../../sha
 })
 export class AddColumnForm {
   private readonly board = inject(BoardService);
+  private readonly toast = inject(ToastService);
 
   private readonly model = signal<ColumnNameModel>({ name: '' });
 
   protected readonly columnForm = form(this.model, columnNameSchema, {
     submission: {
-      // Runs only when the field validators pass. Errors returned here are shown like
-      // validation errors until the user edits the field again.
+      // Runs only when the field validators pass. A refusal of the server is no input error,
+      // so it goes to a toast, not to the field.
       action: async (fields) => {
         try {
           await this.board.createColumn(fields.name().value().trim());
@@ -25,11 +27,8 @@ export class AddColumnForm {
           fields().reset();
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: columnErrorMessage(error, 'Die Spalte konnte nicht angelegt werden.'),
-            fieldTree: fields.name,
-          };
+          this.toast.error(columnErrorMessage(error, 'Die Spalte konnte nicht angelegt werden.'));
+          return undefined;
         }
       },
     },

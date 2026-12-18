@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { MarkdownEditor } from '../../shared/markdown/markdown-editor/markdown-editor';
@@ -37,13 +38,14 @@ type Mode = 'view' | 'edit' | 'confirmingDelete';
   templateUrl: './ticket-dialog.html',
   host: {
     class:
-      'flex max-h-[85vh] w-[min(40rem,90vw)] flex-col gap-4 overflow-y-auto rounded-lg bg-card p-5 text-ink shadow-xl',
+      'flex max-h-[90vh] w-[min(72rem,95vw)] flex-col gap-4 overflow-y-auto rounded-lg bg-card p-5 text-ink shadow-xl',
   },
 })
 export class TicketDialog {
   private readonly data = inject<TicketDialogData>(DIALOG_DATA);
   private readonly dialogRef = inject(DialogRef);
   private readonly ticketService = inject(TicketService);
+  private readonly toast = inject(ToastService);
   private readonly injector = inject(Injector);
 
   protected readonly types = inject(TicketTypeService).list;
@@ -60,8 +62,6 @@ export class TicketDialog {
 
   protected readonly mode = signal<Mode>('view');
   protected readonly deleting = signal(false);
-  protected readonly deleteError = signal<string | undefined>(undefined);
-  protected readonly taskError = signal<string | undefined>(undefined);
 
   private readonly editButton = viewChild<ElementRef<HTMLButtonElement>>('editButton');
   private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
@@ -93,11 +93,10 @@ export class TicketDialog {
           this.show('view', () => this.editButton());
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: ticketErrorMessage(error, 'Das Ticket konnte nicht gespeichert werden.'),
-            fieldTree: fields.title,
-          };
+          this.toast.error(
+            ticketErrorMessage(error, 'Das Ticket konnte nicht gespeichert werden.'),
+          );
+          return undefined;
         }
       },
     },
@@ -131,11 +130,10 @@ export class TicketDialog {
     if (content === undefined) {
       return;
     }
-    this.taskError.set(undefined);
     try {
       await this.ticketService.updateContent(this.data.ticketId, content);
     } catch (error) {
-      this.taskError.set(ticketErrorMessage(error, 'Die Aufgabe konnte nicht gespeichert werden.'));
+      this.toast.error(ticketErrorMessage(error, 'Die Aufgabe konnte nicht gespeichert werden.'));
     }
   }
 
@@ -148,7 +146,6 @@ export class TicketDialog {
   }
 
   protected askToDelete(): void {
-    this.deleteError.set(undefined);
     // The harmless choice gets the focus, so a stray Enter does not delete.
     this.show('confirmingDelete', () => this.keepButton());
   }
@@ -165,7 +162,7 @@ export class TicketDialog {
       await this.ticketService.deleteTicket(this.data.ticketId);
       this.dialogRef.close();
     } catch (error) {
-      this.deleteError.set(ticketErrorMessage(error, 'Das Ticket konnte nicht gelöscht werden.'));
+      this.toast.error(ticketErrorMessage(error, 'Das Ticket konnte nicht gelöscht werden.'));
       this.deleting.set(false);
       this.show('view', () => this.deleteButton());
     }

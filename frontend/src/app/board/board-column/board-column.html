@@ -88,14 +88,6 @@
     }
   </div>
 
-  @if (deleteError()) {
-    <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
-  }
-
-  @if (ticketError()) {
-    <p role="alert" class="text-sm text-danger">{{ ticketError() }}</p>
-  }
-
   @if (tickets().length === 0) {
     <p class="text-sm text-ink-muted">Noch keine Tickets</p>
   }
@@ -116,5 +108,12 @@
     }
   </ul>
 
-  <app-add-ticket-form [column]="column()" />
+  <button
+    type="button"
+    (click)="openCreateDialog()"
+    [attr.aria-label]="'Ticket in Spalte ' + column().name + ' hinzufügen'"
+    class="self-start rounded px-2 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+  >
+    + Ticket hinzufügen
+  </button>
 </section>

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { COLOR_OPTIONS } from '../../shared/color-options';
 import { TypeFormModel, typeErrorMessage, typeFormSchema } from '../../shared/type-form';
@@ -12,6 +13,7 @@ import { TypeFormModel, typeErrorMessage, typeFormSchema } from '../../shared/ty
 })
 export class AddTypeForm {
   private readonly service = inject(TicketTypeService);
+  private readonly toast = inject(ToastService);
 
   protected readonly colorOptions = COLOR_OPTIONS;
 
@@ -27,11 +29,8 @@ export class AddTypeForm {
           fields().reset();
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: typeErrorMessage(error, 'Der Typ konnte nicht angelegt werden.'),
-            fieldTree: fields.name,
-          };
+          this.toast.error(typeErrorMessage(error, 'Der Typ konnte nicht angelegt werden.'));
+          return undefined;
         }
       },
     },
