@@ -4,21 +4,31 @@ import { Service, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Column } from './column';
 
-/** Until boards can be chosen in the UI, the app shows the one board the migration creates. */
-const DEFAULT_BOARD_ID = 1;
+/**
+ * The URL of a list of a board, e.g. `/api/boards/1/columns`, for the httpResources of the board
+ * services. Undefined without a board: a resource then sends no request and shows its default
+ * value.
+ */
+export function boardUrl(boardId: number | undefined, path: string): string | undefined {
+  return boardId === undefined ? undefined : `/api/boards/${boardId}${path}`;
+}
 
 /** Holds the columns of the current board and talks to the backend about them. */
 @Service()
 export class BoardService {
   private readonly http = inject(HttpClient);
 
-  readonly boardId = signal(DEFAULT_BOARD_ID);
+  /**
+   * The board (project) shown, set by the board page from the route; undefined while no board
+   * page is open. The column, type and ticket lists follow it.
+   */
+  readonly boardId = signal<number | undefined>(undefined);
 
   /**
    * Loads the columns whenever boardId changes. Offers value(), isLoading(), error() and
    * reload() as signals and methods; update() changes the loaded list locally.
    */
-  readonly columns = httpResource<Column[]>(() => `/api/boards/${this.boardId()}/columns`, {
+  readonly columns = httpResource<Column[]>(() => boardUrl(this.boardId(), '/columns'), {
     defaultValue: [],
   });
 

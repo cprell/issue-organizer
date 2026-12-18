@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Service, computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BoardService } from './board-service';
+import { BoardService, boardUrl } from './board-service';
 import { Ticket, TicketDraft } from './ticket';
 
 /** Holds the tickets of the current board and talks to the backend about them. */
@@ -11,7 +11,7 @@ export class TicketService {
   private readonly board = inject(BoardService);
 
   /** All tickets of the board in one request; the columns pick theirs from byColumn. */
-  readonly tickets = httpResource<Ticket[]>(() => `/api/boards/${this.board.boardId()}/tickets`, {
+  readonly tickets = httpResource<Ticket[]>(() => boardUrl(this.board.boardId(), '/tickets'), {
     defaultValue: [],
   });
 

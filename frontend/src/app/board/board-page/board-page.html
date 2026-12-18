@@ -1,6 +1,13 @@
 <div class="p-6">
   <header class="mb-4 flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-bold">Board</h1>
+    <div class="flex min-w-0 flex-col gap-1">
+      <a
+        routerLink="/projects"
+        class="self-start rounded text-sm font-medium text-ink-muted hover:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+        ><span aria-hidden="true">← </span>Projekte</a
+      >
+      <h1 class="break-words text-2xl font-bold">{{ projectName() ?? 'Projekt' }}</h1>
+    </div>
     <div class="flex items-center gap-2">
       <app-theme-toggle />
       <button
@@ -18,7 +25,19 @@
   <!-- Kept in the DOM while closed, so aria-controls always points to an element. -->
   <app-settings-panel id="board-settings" class="mb-6 block" [hidden]="!settingsOpen()" />
 
-  @if (columns.error()) {
+  @if (unknownProject()) {
+    <div
+      role="alert"
+      class="flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-4 text-danger"
+    >
+      <p>Dieses Projekt gibt es nicht.</p>
+      <a
+        routerLink="/projects"
+        class="rounded border border-danger-line px-3 py-1 font-medium hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+        >Zur Projektübersicht</a
+      >
+    </div>
+  } @else if (columns.error()) {
     <div
       role="alert"
       class="flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-4 text-danger"

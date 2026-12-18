@@ -3,6 +3,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { BoardService } from '../data/board-service';
 import { BoardPage } from './board-page';
 import { Column } from '../data/column';
 import { ToastService } from '../../toast/toast-service';
@@ -24,17 +26,28 @@ describe('BoardPage', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(BoardPage);
+    // The router sets this from /projects/1.
+    fixture.componentRef.setInput('boardId', 1);
     fixture.detectChanges(); // starts loading the columns
   });
 
   afterEach(() => http.verify());
 
-  /** Types and tickets are loaded too; these tests are about the columns, so none come back. */
+  /** The project list, for the name in the header. */
+  function flushProjects(projects = [{ id: 1, name: 'Game Jam' }]) {
+    http.match('/api/boards').forEach((request) => request.flush(projects));
+  }
+
+  /**
+   * Projects, types and tickets are loaded too; these tests are about the columns, so no types
+   * and tickets come back.
+   */
   function flushTypes() {
+    flushProjects();
     http.match('/api/boards/1/ticket-types').forEach((request) => request.flush([]));
     http.match('/api/boards/1/tickets').forEach((request) => request.flush([]));
   }
@@ -107,6 +120,7 @@ describe('BoardPage', () => {
       .expectOne('/api/boards/1/ticket-types')
       .flush(null, { status: 504, statusText: 'Gateway Timeout' });
     http.match('/api/boards/1/tickets').forEach((request) => request.flush([]));
+    flushProjects();
     http.expectOne('/api/boards/1/columns').flush([todo]);
     await fixture.whenStable();
 
@@ -135,6 +149,40 @@ describe('BoardPage', () => {
     await loadColumns([]);
 
     expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
+  });
+
+  it('shows the project name and a link back to the overview', async () => {
+    await loadColumns([todo]);
+
+    expect(fixture.nativeElement.querySelector('h1').textContent.trim()).toBe('Game Jam');
+    const back: HTMLAnchorElement = fixture.nativeElement.querySelector('header a');
+    expect(back.getAttribute('href')).toBe('/projects');
+  });
+
+  it('says so when the project does not exist', async () => {
+    flushTypes();
+    http.expectOne('/api/boards/1/columns').flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    const alert: HTMLElement = fixture.nativeElement.querySelector('[role=alert]');
+    expect(alert.textContent).toContain('Dieses Projekt gibt es nicht.');
+    expect(alert.querySelector('a')?.getAttribute('href')).toBe('/projects');
+  });
+
+  it('follows the route to another project and lets go of it when closed', async () => {
+    await loadColumns([todo]);
+    const board = TestBed.inject(BoardService);
+
+    fixture.componentRef.setInput('boardId', 2);
+    fixture.detectChanges();
+    http.match('/api/boards/2/ticket-types').forEach((request) => request.flush([]));
+    http.match('/api/boards/2/tickets').forEach((request) => request.flush([]));
+    http.expectOne('/api/boards/2/columns').flush([]);
+    await fixture.whenStable();
+    expect(board.boardId()).toBe(2);
+
+    fixture.destroy();
+    expect(board.boardId()).toBeUndefined();
   });
 
   describe('reordering', () => {

@@ -1,0 +1,140 @@
+<article
+  class="flex flex-col gap-3 rounded-lg border border-line bg-card p-4"
+  [attr.aria-labelledby]="'project-' + project().id + '-title'"
+>
+  <div class="flex items-start gap-2">
+    <!-- Stays in the DOM while renaming (visually hidden) so the card keeps its name. -->
+    <h2
+      [id]="'project-' + project().id + '-title'"
+      class="min-w-0 flex-1 break-words text-lg font-semibold"
+      [class.sr-only]="mode() === 'renaming'"
+    >
+      <a
+        [routerLink]="['/projects', project().id]"
+        class="rounded text-ink hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+        >{{ project().name }}</a
+      >
+    </h2>
+    @if (mode() === 'buttons') {
+      <div class="flex">
+        <button
+          type="button"
+          (click)="startRenaming()"
+          [attr.aria-label]="'Projekt ' + project().name + ' umbenennen'"
+          title="Umbenennen"
+          class="rounded p-1 text-ink-muted hover:bg-ink/10 hover:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+        >
+          <!-- Pencil -->
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+          >
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+            <path d="M13 7l4 4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          (click)="askToDelete()"
+          [attr.aria-label]="'Projekt ' + project().name + ' löschen'"
+          title="Löschen"
+          class="rounded p-1 text-ink-muted hover:bg-danger/10 hover:text-danger focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+        >
+          <!-- Trash can -->
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+          >
+            <path d="M4 7h16" />
+            <path d="M9 7V4h6v3" />
+            <path d="M6 7l1 13h10l1-13" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (mode() === 'renaming') {
+    <form [formRoot]="renameForm" class="flex flex-col gap-2">
+      <label [for]="inputId()" class="sr-only">Neuer Name für Projekt {{ project().name }}</label>
+      <input
+        #nameInput
+        [id]="inputId()"
+        type="text"
+        autocomplete="off"
+        [formField]="renameForm.name"
+        [attr.aria-invalid]="showError()"
+        [attr.aria-describedby]="errorId()"
+        aria-required="true"
+        (keydown.escape)="backToButtons()"
+        class="rounded border border-line-strong bg-card px-2 py-1 font-semibold text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
+      />
+      <p [id]="errorId()" class="sr-only" aria-live="polite">
+        @if (showError()) {
+          {{ errorMessage() }}
+        }
+      </p>
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          [disabled]="renameForm().submitting()"
+          class="rounded bg-accent px-3 py-1 text-sm font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+        >
+          Speichern
+        </button>
+        <button
+          type="button"
+          (click)="backToButtons()"
+          class="rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+        >
+          Abbrechen
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (mode() === 'confirmingDelete') {
+    <div
+      role="group"
+      [attr.aria-labelledby]="questionId()"
+      (keydown.escape)="backToButtons()"
+      class="flex flex-col gap-2 rounded border border-danger-line p-2"
+    >
+      <p [id]="questionId()" class="text-sm text-ink">
+        Projekt „{{ project().name }}“ mit allen Spalten, Tickets und Bildern wirklich löschen?
+      </p>
+      <div class="flex gap-2">
+        <button
+          #keepButton
+          type="button"
+          [disabled]="deleting()"
+          (click)="backToButtons()"
+          class="rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+        >
+          Abbrechen
+        </button>
+        <button
+          type="button"
+          [disabled]="deleting()"
+          (click)="confirmDelete()"
+          class="rounded bg-danger-fill px-3 py-1 text-sm font-medium text-danger-ink hover:bg-danger-fill-strong focus:outline-2 focus:outline-offset-2 focus:outline-danger disabled:opacity-60"
+        >
+          Löschen
+        </button>
+      </div>
+    </div>
+  }
+</article>
