@@ -11,6 +11,7 @@ import { Ticket } from '../data/ticket';
 import { TicketType } from '../data/ticket-type';
 import { TicketService } from '../data/ticket-service';
 import { TicketTypeService } from '../data/ticket-type-service';
+import { CreateTicketDialog } from './create-ticket-dialog/create-ticket-dialog';
 import { TicketDialog } from './ticket-dialog/ticket-dialog';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
@@ -238,7 +239,15 @@ describe('BoardColumn', () => {
   describe('tickets', () => {
     it('invites to add the first ticket when there is none', () => {
       expect(element.textContent).toContain('Noch keine Tickets');
-      expect(element.querySelector('app-add-ticket-form')).not.toBeNull();
+    });
+
+    it('opens the dialog for a new ticket in this column', async () => {
+      await click('Ticket in Spalte To Do hinzufügen');
+
+      expect(openDialog).toHaveBeenCalledWith(CreateTicketDialog, {
+        data: { columnId: 10, columnName: 'To Do' },
+        ariaLabelledBy: 'create-ticket-dialog-title',
+      });
     });
 
     it('lists its tickets as cards', async () => {

@@ -15,9 +15,12 @@ import { BoardService } from '../data/board-service';
 import { Column } from '../data/column';
 import { Ticket } from '../data/ticket';
 import { TicketService } from '../data/ticket-service';
-import { AddTicketForm } from './add-ticket-form/add-ticket-form';
 import { ColumnDeleteConfirm } from './column-delete-confirm/column-delete-confirm';
 import { ColumnRenameForm } from './column-rename-form/column-rename-form';
+import {
+  CreateTicketDialog,
+  CreateTicketDialogData,
+} from './create-ticket-dialog/create-ticket-dialog';
 import { TicketCard } from './ticket-card/ticket-card';
 import { TicketDialog, TicketDialogData } from './ticket-dialog/ticket-dialog';
 
@@ -26,20 +29,12 @@ type Mode = 'buttons' | 'renaming' | 'confirmingDelete';
 
 /**
  * One column of the board: its name, the buttons to rename or delete it, and its tickets with
- * the form for a new one. Renaming and the delete question are child components; this one
+ * the button for a new one. Renaming and the delete question are child components; this one
  * switches between them and puts the focus back on the right button when one closes.
  */
 @Component({
   selector: 'app-board-column',
-  imports: [
-    AddTicketForm,
-    CdkDrag,
-    CdkDragHandle,
-    CdkDropList,
-    ColumnDeleteConfirm,
-    ColumnRenameForm,
-    TicketCard,
-  ],
+  imports: [CdkDrag, CdkDragHandle, CdkDropList, ColumnDeleteConfirm, ColumnRenameForm, TicketCard],
   templateUrl: './board-column.html',
 })
 export class BoardColumn {
@@ -101,6 +96,14 @@ export class BoardColumn {
   /** A ticket was dropped into this column's list, from this column or another one. */
   protected dropTicket(event: CdkDragDrop<number, number, Ticket>): void {
     void this.saveTicketMove(event.item.data, this.column(), event.currentIndex);
+  }
+
+  /** Opens the wide dialog for a new ticket at the bottom of this column. */
+  protected openCreateDialog(): void {
+    this.dialog.open<void, CreateTicketDialogData>(CreateTicketDialog, {
+      data: { columnId: this.column().id, columnName: this.column().name },
+      ariaLabelledBy: 'create-ticket-dialog-title',
+    });
   }
 
   /** Shows a ticket in full in a dialog, where it can be edited or deleted. */

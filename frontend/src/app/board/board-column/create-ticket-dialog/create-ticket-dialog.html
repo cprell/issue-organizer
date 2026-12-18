@@ -1,0 +1,89 @@
+<h2 id="create-ticket-dialog-title" class="text-lg font-semibold break-words">
+  Neues Ticket in „{{ data.columnName }}“
+</h2>
+
+@if (types().length === 0) {
+  <p>Es gibt noch keine Ticket-Typen. Lege zuerst unter „Einstellungen“ einen an.</p>
+  <button
+    type="button"
+    (click)="close()"
+    class="self-start rounded px-3 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+  >
+    Schließen
+  </button>
+} @else {
+  <!-- The CDK Dialog focuses the first field (the title) when it opens. -->
+  <form [formRoot]="ticketForm" class="flex flex-col gap-2">
+    <label for="create-ticket-title" class="text-sm font-medium">Titel</label>
+    <input
+      id="create-ticket-title"
+      type="text"
+      autocomplete="off"
+      [formField]="ticketForm.title"
+      [attr.aria-invalid]="!!titleError()"
+      aria-describedby="create-ticket-title-error"
+      class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
+    />
+    <p id="create-ticket-title-error" class="text-sm text-danger" aria-live="polite">
+      {{ titleError() }}
+    </p>
+
+    <label for="create-ticket-type" class="text-sm font-medium">Typ</label>
+    <select
+      id="create-ticket-type"
+      [formField]="ticketForm.typeId"
+      class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
+    >
+      @for (type of types(); track type.id) {
+        <option [value]="type.id">{{ type.name }}</option>
+      }
+    </select>
+
+    <label for="create-ticket-summary" class="text-sm font-medium"
+      >Zusammenfassung
+      <span class="font-normal text-ink-muted">(optional, für die Karte)</span></label
+    >
+    <input
+      id="create-ticket-summary"
+      type="text"
+      autocomplete="off"
+      [formField]="ticketForm.summary"
+      [attr.aria-invalid]="!!summaryError()"
+      aria-describedby="create-ticket-summary-error"
+      class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
+    />
+    <p id="create-ticket-summary-error" class="text-sm text-danger" aria-live="polite">
+      {{ summaryError() }}
+    </p>
+
+    <label for="create-ticket-content" class="text-sm font-medium"
+      >Inhalt <span class="font-normal text-ink-muted">(optional)</span></label
+    >
+    <app-markdown-editor
+      inputId="create-ticket-content"
+      describedBy="create-ticket-content-error"
+      [rows]="16"
+      [formField]="ticketForm.content"
+    />
+    <p id="create-ticket-content-error" class="text-sm text-danger" aria-live="polite">
+      {{ contentError() }}
+    </p>
+
+    <div class="flex gap-2">
+      <button
+        type="submit"
+        [disabled]="ticketForm().submitting()"
+        class="rounded bg-accent px-3 py-1 font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+      >
+        Hinzufügen
+      </button>
+      <button
+        type="button"
+        (click)="close()"
+        class="rounded px-3 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+      >
+        Abbrechen
+      </button>
+    </div>
+  </form>
+}

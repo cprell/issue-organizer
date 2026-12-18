@@ -37,7 +37,7 @@ type Mode = 'view' | 'edit' | 'confirmingDelete';
   templateUrl: './ticket-dialog.html',
   host: {
     class:
-      'flex max-h-[85vh] w-[min(40rem,90vw)] flex-col gap-4 overflow-y-auto rounded-lg bg-card p-5 text-ink shadow-xl',
+      'flex max-h-[90vh] w-[min(72rem,95vw)] flex-col gap-4 overflow-y-auto rounded-lg bg-card p-5 text-ink shadow-xl',
   },
 })
 export class TicketDialog {
