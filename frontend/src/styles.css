@@ -4,6 +4,69 @@
 /* Backdrop and positioning for the CDK dialog (ticket details). */
 @import '@angular/cdk/overlay-prebuilt.css';
 
+/*
+ * The app's palette. Each `--color-<name>` here becomes Tailwind utilities such as `bg-<name>`,
+ * `text-<name>` and `border-<name>`, which read the variable at runtime (`var(--color-<name>)`).
+ * The names say what a color is for (canvas, ink, accent), not what it looks like, so a dark mode
+ * only has to give the same variables other values. Values are OKLCH: lightness, chroma
+ * (saturation; low means pastel), hue angle.
+ */
+@theme {
+  /* Neutral surfaces, from the page background up to cards and inputs. */
+  --color-canvas: oklch(0.975 0.006 80);
+  --color-surface: oklch(0.94 0.009 80);
+  --color-card: oklch(0.995 0.002 80);
+  --color-line: oklch(0.88 0.01 80);
+  --color-line-strong: oklch(0.74 0.015 80);
+
+  /* Text. */
+  --color-ink: oklch(0.3 0.02 260);
+  --color-ink-muted: oklch(0.48 0.02 260);
+
+  /* Main buttons (pastel fill, dark text) and the focus outline. */
+  --color-accent: oklch(0.86 0.055 275);
+  --color-accent-strong: oklch(0.81 0.07 275);
+  --color-accent-ink: oklch(0.3 0.07 275);
+  --color-focus: oklch(0.55 0.12 275);
+
+  /* Errors and deleting. */
+  --color-danger: oklch(0.5 0.13 20);
+  --color-danger-line: oklch(0.75 0.08 20);
+  --color-danger-soft: oklch(0.955 0.022 20);
+  --color-danger-fill: oklch(0.86 0.06 20);
+  --color-danger-fill-strong: oklch(0.81 0.08 20);
+  --color-danger-ink: oklch(0.36 0.1 20);
+
+  /*
+   * Ticket type colors (see type-colors.ts): `fill` tints cards and labels, `mark` is the card's
+   * left border and the label's dot, `ink` is the label text.
+   */
+  --color-type-red-fill: oklch(0.94 0.035 20);
+  --color-type-red-mark: oklch(0.76 0.1 20);
+  --color-type-red-ink: oklch(0.38 0.09 20);
+  --color-type-orange-fill: oklch(0.945 0.035 60);
+  --color-type-orange-mark: oklch(0.8 0.09 60);
+  --color-type-orange-ink: oklch(0.4 0.08 60);
+  --color-type-yellow-fill: oklch(0.96 0.04 95);
+  --color-type-yellow-mark: oklch(0.85 0.1 95);
+  --color-type-yellow-ink: oklch(0.42 0.08 95);
+  --color-type-green-fill: oklch(0.95 0.035 145);
+  --color-type-green-mark: oklch(0.78 0.09 145);
+  --color-type-green-ink: oklch(0.4 0.08 145);
+  --color-type-teal-fill: oklch(0.95 0.03 190);
+  --color-type-teal-mark: oklch(0.78 0.08 190);
+  --color-type-teal-ink: oklch(0.4 0.07 190);
+  --color-type-blue-fill: oklch(0.945 0.03 245);
+  --color-type-blue-mark: oklch(0.76 0.09 245);
+  --color-type-blue-ink: oklch(0.38 0.09 245);
+  --color-type-purple-fill: oklch(0.945 0.03 305);
+  --color-type-purple-mark: oklch(0.76 0.09 305);
+  --color-type-purple-ink: oklch(0.38 0.09 305);
+  --color-type-gray-fill: oklch(0.96 0.004 260);
+  --color-type-gray-mark: oklch(0.72 0.015 260);
+  --color-type-gray-ink: oklch(0.38 0.02 260);
+}
+
 /* Drag & drop of board columns (Angular CDK adds these classes while dragging). */
 .cdk-drag-preview {
   @apply rounded-lg shadow-lg;

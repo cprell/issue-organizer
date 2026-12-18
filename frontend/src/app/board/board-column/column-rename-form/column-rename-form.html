@@ -9,9 +9,9 @@
     [attr.aria-invalid]="showError()"
     [attr.aria-describedby]="errorId()"
     (keydown.escape)="closed.emit()"
-    class="rounded border border-slate-400 bg-white px-2 py-1 font-semibold text-slate-900 focus:outline-2 focus:outline-blue-700"
+    class="rounded border border-line-strong bg-card px-2 py-1 font-semibold text-ink focus:outline-2 focus:outline-focus"
   />
-  <p [id]="errorId()" class="text-sm text-red-700" aria-live="polite">
+  <p [id]="errorId()" class="text-sm text-danger" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
     }
@@ -20,14 +20,14 @@
     <button
       type="submit"
       [disabled]="renameForm().submitting()"
-      class="rounded bg-blue-700 px-3 py-1 text-sm font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+      class="rounded bg-accent px-3 py-1 text-sm font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
     >
       Speichern
     </button>
     <button
       type="button"
       (click)="closed.emit()"
-      class="rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+      class="rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
     >
       Abbrechen
     </button>

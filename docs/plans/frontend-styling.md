@@ -1,0 +1,46 @@
+# Frontend styling
+
+## Goal
+
+Give the board a calmer, friendlier look: muted pastel colors everywhere, a more compact settings panel that also holds "Neue Spalte", no legend, and a clear divider between a column's buttons and its tickets. Plus a few small touches that make using the board more fun (see questions).
+
+Frontend only: no API or database change.
+
+Mode: step by step
+
+Branch: `feature/styling`, created from `develop` (after `feature/markdown` was merged).
+
+## Decisions
+
+- **Semantic palette as Tailwind theme tokens.** `styles.css` defines every color once in Tailwind 4's `@theme`, named by purpose: `canvas`, `surface`, `card`, `line`, `ink`, `accent`, `focus`, `danger…`, and per type color `type-<color>-fill/-mark/-ink`. Templates use them as normal classes (`bg-surface`, `text-ink`). The generated utilities read `var(--color-…)` at runtime, so dark mode only overrides the variables under a `.dark` class; templates stay unchanged. Hover on transparent buttons uses `hover:bg-ink/10`, which works on any background and in both modes. *Alternative:* fixed pastel shades (`bg-pastel-rose-100`) plus `dark:` variants on every element.
+- **Buttons get a soft accent** instead of `bg-blue-700`: a pastel background with dark text (white text on pastel fails contrast). Red stays for delete, but muted.
+- **`type-colors.ts` keeps its shape** (`dot`, `pill`, `card`), only the classes change. Every class stays written out in full.
+- **Legend removed:** `type-legend/` and its spec are deleted. The type names stay visible on every card.
+- **Settings panel in two columns** on wide screens (`Spalten` | `Ticket-Typen`), stacked on narrow ones. `AddColumnForm` moves from the board row into the panel (folder `settings-bar/add-column-form/`). The type rows get a compact grid layout. The "Einstellungen" button moves into the header row next to the title.
+- **Empty board text** changes from "Lege rechts die erste an" to a hint to the settings, which opens the panel.
+- **Column header:** name, drag handle and buttons on top, then a divider (`border-b`), then the tickets.
+
+## Steps
+
+- [x] 1. Palette: semantic `@theme` tokens in `styles.css`, pastel `type-colors.ts`, page background, soft accent for all buttons and inputs; adjust specs that check classes
+- [ ] 2. Settings panel: remove the legend, header row with the button, two-column layout, move `AddColumnForm` into it, compact type rows, new empty-board text; component tests
+- [ ] 3. Column and cards: icon buttons in the header row, divider under it, ticket count; cards lift on hover, dragged card tilts; component tests where behaviour changes
+- [ ] 4. Font: Nunito via `@fontsource`, served locally, set as `--font-sans` in `@theme`
+- [ ] 5. Dark mode: dark values for all tokens under `.dark`, `@custom-variant dark`, `prose-invert` for Markdown, a toggle in the header (follows the system by default, choice kept in `localStorage`); tests for the toggle
+- [ ] 6. Wrap-up: `CLAUDE.md` (layout, palette convention), full check, pull request against `develop`
+
+## Questions and answers
+
+1. Branch from `develop` after merging `feature/markdown`? **Yes**, done.
+2. Palette via `@theme` tokens or Tailwind's built-in shades? **`@theme`** (the owner wants to learn it).
+3. Light warm gray page, columns a shade darker, cards pastel-tinted? **Yes.**
+4. Settings as collapsible panel or drawer? **Panel.**
+5. Column buttons as text or icons? **Icons** (with German `aria-label` and `title`).
+6. Extras:
+   - a. Ticket count next to the column name: **yes.**
+   - b. Cards lift on hover, dragged card tilts: **yes.**
+   - c. Confetti in the last column: **no.**
+   - d. Friendlier font via `@fontsource`: **yes.**
+   - e. Playful empty texts: **no**, keep them plain.
+   - f. Dark mode: **yes, in this plan** (step 5).
+7. Mode: **step by step.**

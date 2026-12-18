@@ -5,37 +5,37 @@
   @if (columns.error()) {
     <div
       role="alert"
-      class="flex items-center gap-4 rounded border border-red-700 bg-red-50 p-4 text-red-800"
+      class="flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-4 text-danger"
     >
       <p>Die Spalten konnten nicht geladen werden. Läuft das Backend?</p>
       <button
         type="button"
         (click)="columns.reload()"
-        class="rounded border border-red-700 px-3 py-1 font-medium hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+        class="rounded border border-danger-line px-3 py-1 font-medium hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
       >
         Erneut versuchen
       </button>
     </div>
   } @else if (columns.isLoading() && columns.value().length === 0) {
-    <p class="text-slate-600">Spalten werden geladen …</p>
+    <p class="text-ink-muted">Spalten werden geladen …</p>
   } @else {
     @if (tickets.error()) {
       <div
         role="alert"
-        class="mb-4 flex items-center gap-4 rounded border border-red-700 bg-red-50 p-3 text-red-800"
+        class="mb-4 flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-3 text-danger"
       >
         <p>Die Tickets konnten nicht geladen werden.</p>
         <button
           type="button"
           (click)="tickets.reload()"
-          class="rounded border border-red-700 px-3 py-1 font-medium hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+          class="rounded border border-danger-line px-3 py-1 font-medium hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
         >
           Erneut versuchen
         </button>
       </div>
     }
     @if (moveError()) {
-      <p role="alert" class="mb-4 rounded border border-red-700 bg-red-50 p-3 text-red-800">
+      <p role="alert" class="mb-4 rounded border border-danger-line bg-danger-soft p-3 text-danger">
         {{ moveError() }}
       </p>
     }
@@ -55,7 +55,7 @@
           }
         </ol>
       } @else {
-        <p class="w-72 shrink-0 text-slate-600">Noch keine Spalten. Lege rechts die erste an.</p>
+        <p class="w-72 shrink-0 text-ink-muted">Noch keine Spalten. Lege rechts die erste an.</p>
       }
       <app-add-column-form />
     </div>

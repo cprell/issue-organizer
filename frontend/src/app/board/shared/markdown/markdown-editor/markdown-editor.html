@@ -3,7 +3,7 @@
     type="button"
     (click)="show('write')"
     [attr.aria-pressed]="tab() === 'write'"
-    class="rounded px-2 py-0.5 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 aria-pressed:bg-slate-200"
+    class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
   >
     Schreiben
   </button>
@@ -11,7 +11,7 @@
     type="button"
     (click)="show('preview')"
     [attr.aria-pressed]="tab() === 'preview'"
-    class="rounded px-2 py-0.5 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 aria-pressed:bg-slate-200"
+    class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
   >
     Vorschau
   </button>
@@ -26,17 +26,17 @@
     (blur)="touch.emit()"
     [attr.aria-invalid]="invalid()"
     [attr.aria-describedby]="describedBy()"
-    class="rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
+    class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
   ></textarea>
-  <p class="text-xs text-slate-600">
+  <p class="text-xs text-ink-muted">
     Markdown möglich: **fett**, *kursiv*, # Überschrift, - Liste, - [ ] Aufgabe, [Link](https://…)
   </p>
 } @else {
-  <div class="min-h-16 rounded border border-slate-300 bg-white px-2 py-1">
+  <div class="min-h-16 rounded border border-line bg-card px-2 py-1">
     @if (value().trim()) {
       <app-markdown-view [text]="value()" />
     } @else {
-      <p class="text-slate-600">Nichts für die Vorschau.</p>
+      <p class="text-ink-muted">Nichts für die Vorschau.</p>
     }
   </div>
 }

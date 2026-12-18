@@ -34,7 +34,7 @@ describe('TypeLegend', () => {
 
     const items = [...fixture.nativeElement.querySelectorAll('li')] as HTMLElement[];
     expect(items.map((item) => item.textContent?.trim())).toEqual(['Bug', 'Task']);
-    expect(items[0].querySelector('span')?.className).toContain('bg-red-50');
+    expect(items[0].querySelector('span')?.className).toContain('bg-type-red-fill');
   });
 
   it('says so when there are no types', async () => {

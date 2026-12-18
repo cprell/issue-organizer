@@ -1,4 +1,4 @@
-<div class="mb-6 rounded-lg border border-slate-300">
+<div class="mb-6 rounded-lg border border-line bg-card">
   <div class="flex flex-wrap items-center justify-between gap-4 p-3">
     <app-type-legend />
     <button
@@ -6,7 +6,7 @@
       [attr.aria-expanded]="open()"
       aria-controls="board-settings"
       (click)="toggle()"
-      class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+      class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/5 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
     >
       <span aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
       Einstellungen
@@ -18,9 +18,9 @@
     id="board-settings"
     aria-labelledby="board-settings-heading"
     [hidden]="!open()"
-    class="flex flex-col gap-3 border-t border-slate-300 p-3"
+    class="flex flex-col gap-3 border-t border-line p-3"
   >
-    <h2 id="board-settings-heading" class="font-semibold text-slate-900">Ticket-Typen</h2>
+    <h2 id="board-settings-heading" class="font-semibold text-ink">Ticket-Typen</h2>
     @if (types.value().length > 0) {
       <ul class="flex flex-col gap-2">
         @for (type of types.value(); track type.id) {

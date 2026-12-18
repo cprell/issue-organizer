@@ -1,5 +1,5 @@
 <section
-  class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-slate-100 p-3"
+  class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-surface p-3"
   [attr.aria-labelledby]="headingId()"
 >
   <div class="flex items-center gap-2">
@@ -7,15 +7,11 @@
       cdkDragHandle
       aria-hidden="true"
       title="Ziehen zum Verschieben"
-      class="cursor-grab select-none px-1 text-slate-600 active:cursor-grabbing"
+      class="cursor-grab select-none px-1 text-ink-muted active:cursor-grabbing"
       >⠿</span
     >
     <!-- Stays in the DOM while renaming (visually hidden) so the section keeps its name. -->
-    <h2
-      [id]="headingId()"
-      class="font-semibold text-slate-900"
-      [class.sr-only]="mode() === 'renaming'"
-    >
+    <h2 [id]="headingId()" class="font-semibold text-ink" [class.sr-only]="mode() === 'renaming'">
       {{ column().name }}
     </h2>
   </div>
@@ -35,7 +31,7 @@
         type="button"
         (click)="startRenaming()"
         [attr.aria-label]="'Spalte ' + column().name + ' umbenennen'"
-        class="rounded px-2 py-1 text-sm text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+        class="rounded px-2 py-1 text-sm text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
       >
         Umbenennen
       </button>
@@ -44,7 +40,7 @@
         type="button"
         (click)="askToDelete()"
         [attr.aria-label]="'Spalte ' + column().name + ' löschen'"
-        class="rounded px-2 py-1 text-sm text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+        class="rounded px-2 py-1 text-sm text-danger hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
       >
         Löschen
       </button>
@@ -52,15 +48,15 @@
   }
 
   @if (deleteError()) {
-    <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
+    <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
   }
 
   @if (ticketError()) {
-    <p role="alert" class="text-sm text-red-700">{{ ticketError() }}</p>
+    <p role="alert" class="text-sm text-danger">{{ ticketError() }}</p>
   }
 
   @if (tickets().length === 0) {
-    <p class="text-sm text-slate-600">Noch keine Tickets</p>
+    <p class="text-sm text-ink-muted">Noch keine Tickets</p>
   }
   <!-- Always rendered, also when empty, so tickets can be dropped into an empty column. -->
   <ul

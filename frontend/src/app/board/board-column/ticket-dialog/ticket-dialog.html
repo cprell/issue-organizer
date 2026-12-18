@@ -11,9 +11,9 @@
         [formField]="editForm.title"
         [attr.aria-invalid]="!!titleError()"
         aria-describedby="ticket-dialog-title-error"
-        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
       />
-      <p id="ticket-dialog-title-error" class="text-sm text-red-700" aria-live="polite">
+      <p id="ticket-dialog-title-error" class="text-sm text-danger" aria-live="polite">
         {{ titleError() }}
       </p>
 
@@ -21,7 +21,7 @@
       <select
         id="ticket-dialog-edit-type"
         [formField]="editForm.typeId"
-        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
       >
         @for (type of types.value(); track type.id) {
           <option [value]="type.id">{{ type.name }}</option>
@@ -30,7 +30,7 @@
 
       <label for="ticket-dialog-edit-summary" class="text-sm font-medium"
         >Zusammenfassung
-        <span class="font-normal text-slate-600">(optional, für die Karte)</span></label
+        <span class="font-normal text-ink-muted">(optional, für die Karte)</span></label
       >
       <input
         id="ticket-dialog-edit-summary"
@@ -39,9 +39,9 @@
         [formField]="editForm.summary"
         [attr.aria-invalid]="!!summaryError()"
         aria-describedby="ticket-dialog-summary-error"
-        class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
+        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
       />
-      <p id="ticket-dialog-summary-error" class="text-sm text-red-700" aria-live="polite">
+      <p id="ticket-dialog-summary-error" class="text-sm text-danger" aria-live="polite">
         {{ summaryError() }}
       </p>
 
@@ -52,7 +52,7 @@
         [rows]="10"
         [formField]="editForm.content"
       />
-      <p id="ticket-dialog-content-error" class="text-sm text-red-700" aria-live="polite">
+      <p id="ticket-dialog-content-error" class="text-sm text-danger" aria-live="polite">
         {{ contentError() }}
       </p>
 
@@ -60,14 +60,14 @@
         <button
           type="submit"
           [disabled]="editForm().submitting()"
-          class="rounded bg-blue-700 px-3 py-1 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+          class="rounded bg-accent px-3 py-1 font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
         >
           Speichern
         </button>
         <button
           type="button"
           (click)="cancelEditing()"
-          class="rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+          class="rounded px-3 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
         >
           Abbrechen
         </button>
@@ -82,25 +82,25 @@
         <div><app-type-label [type]="ticketType" /></div>
       }
       @if (ticket.summary) {
-        <p class="break-words text-slate-700">{{ ticket.summary }}</p>
+        <p class="break-words text-ink-muted">{{ ticket.summary }}</p>
       }
     </div>
 
     @if (ticket.content) {
       <app-markdown-view [text]="ticket.content" />
     } @else {
-      <p class="text-slate-600">Kein Inhalt.</p>
+      <p class="text-ink-muted">Kein Inhalt.</p>
     }
 
     @if (deleteError()) {
-      <p role="alert" class="text-sm text-red-700">{{ deleteError() }}</p>
+      <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
     }
 
     @if (mode() === 'confirmingDelete') {
       <div
         role="group"
         aria-labelledby="ticket-dialog-confirm"
-        class="flex flex-col gap-2 rounded border border-red-700 p-3"
+        class="flex flex-col gap-2 rounded border border-danger-line p-3"
       >
         <p id="ticket-dialog-confirm">Ticket „{{ ticket.title }}“ wirklich löschen?</p>
         <div class="flex gap-2">
@@ -109,7 +109,7 @@
             type="button"
             [disabled]="deleting()"
             (click)="cancelDelete()"
-            class="rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+            class="rounded px-3 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
           >
             Abbrechen
           </button>
@@ -117,7 +117,7 @@
             type="button"
             [disabled]="deleting()"
             (click)="confirmDelete()"
-            class="rounded bg-red-700 px-3 py-1 font-medium text-white hover:bg-red-800 focus:outline-2 focus:outline-offset-2 focus:outline-red-700 disabled:opacity-60"
+            class="rounded bg-danger-fill px-3 py-1 font-medium text-danger-ink hover:bg-danger-fill-strong focus:outline-2 focus:outline-offset-2 focus:outline-danger disabled:opacity-60"
           >
             Löschen
           </button>
@@ -129,7 +129,7 @@
           #editButton
           type="button"
           (click)="startEditing()"
-          class="rounded bg-blue-700 px-3 py-1 font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+          class="rounded bg-accent px-3 py-1 font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus"
         >
           Bearbeiten
         </button>
@@ -137,14 +137,14 @@
           #deleteButton
           type="button"
           (click)="askToDelete()"
-          class="rounded px-3 py-1 font-medium text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700"
+          class="rounded px-3 py-1 font-medium text-danger hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
         >
           Löschen
         </button>
         <button
           type="button"
           (click)="close()"
-          class="ml-auto rounded px-3 py-1 font-medium text-slate-800 hover:bg-slate-200 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700"
+          class="ml-auto rounded px-3 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
         >
           Schließen
         </button>

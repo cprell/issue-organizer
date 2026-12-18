@@ -8,13 +8,13 @@
       [formField]="typeForm.name"
       [attr.aria-invalid]="showError()"
       [attr.aria-describedby]="idPrefix() + '-error'"
-      class="w-48 rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
+      class="w-48 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
     />
     <label [for]="idPrefix() + '-color'" class="sr-only">Farbe des Typs {{ type().name }}</label>
     <select
       [id]="idPrefix() + '-color'"
       [formField]="typeForm.color"
-      class="rounded border border-slate-400 bg-white px-2 py-1 text-slate-900 focus:outline-2 focus:outline-blue-700"
+      class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
     >
       @for (option of colorOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
@@ -25,7 +25,7 @@
       type="submit"
       [disabled]="typeForm().submitting()"
       [attr.aria-label]="'Typ ' + type().name + ' speichern'"
-      class="rounded bg-blue-700 px-3 py-1 text-sm font-medium text-white hover:bg-blue-800 focus:outline-2 focus:outline-offset-2 focus:outline-blue-700 disabled:opacity-60"
+      class="rounded bg-accent px-3 py-1 text-sm font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
     >
       Speichern
     </button>
@@ -34,12 +34,12 @@
       [disabled]="deleting()"
       (click)="remove()"
       [attr.aria-label]="'Typ ' + type().name + ' löschen'"
-      class="rounded px-3 py-1 text-sm font-medium text-red-800 hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700 disabled:opacity-60"
+      class="rounded px-3 py-1 text-sm font-medium text-danger hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger disabled:opacity-60"
     >
       Löschen
     </button>
   </div>
-  <p [id]="idPrefix() + '-error'" class="text-sm text-red-700" aria-live="polite">
+  <p [id]="idPrefix() + '-error'" class="text-sm text-danger" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
     } @else if (deleteError()) {
