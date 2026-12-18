@@ -1,9 +1,9 @@
-import { renderMarkdown } from './markdown';
+import { RenderOptions, renderMarkdown } from './markdown';
 
 /** Parses the rendered HTML, so the tests look at elements instead of exact strings. */
-function render(text: string): HTMLElement {
+function render(text: string, options?: RenderOptions): HTMLElement {
   const container = document.createElement('div');
-  container.innerHTML = renderMarkdown(text);
+  container.innerHTML = renderMarkdown(text, options);
   return container;
 }
 
@@ -32,6 +32,24 @@ describe('renderMarkdown', () => {
     expect([...boxes].map((box) => box.checked)).toEqual([true, false]);
     expect(html.querySelector('del')?.textContent).toBe('old');
     expect(html.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
+  });
+
+  it('shows task checkboxes read-only by default', () => {
+    const box = render('- [ ] open').querySelector('input');
+
+    expect(box?.disabled).toBe(true);
+    expect(box?.hasAttribute('data-task-index')).toBe(false);
+  });
+
+  it('enables and numbers the task checkboxes when asked to', () => {
+    const html = render('- [ ] a\n  - [x] b\n\n```\n- [ ] code\n```\n\n- [ ] c', {
+      clickableTasks: true,
+    });
+    const boxes = [...html.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+
+    expect(boxes.map((box) => box.dataset['taskIndex'])).toEqual(['0', '1', '2']);
+    expect(boxes.map((box) => box.disabled)).toEqual([false, false, false]);
+    expect(boxes.map((box) => box.checked)).toEqual([false, true, false]);
   });
 
   it('keeps single line breaks, like GitHub issues', () => {
