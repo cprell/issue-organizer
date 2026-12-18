@@ -57,9 +57,9 @@
     (input)="onInput($event)"
     (keydown)="onKeydown($event)"
     (blur)="touch.emit()"
-    [attr.aria-invalid]="invalid()"
+    [attr.aria-invalid]="invalid() && touched()"
     [attr.aria-describedby]="describedBy()"
-    class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+    class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
   ></textarea>
   <p class="text-xs text-ink-muted">
     Markdown möglich: **fett**, *kursiv*, # Überschrift, - Liste, - [ ] Aufgabe, [Link](https://…)

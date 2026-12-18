@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { MarkdownEditor } from '../../shared/markdown/markdown-editor/markdown-editor';
@@ -30,6 +31,7 @@ export class CreateTicketDialog {
   protected readonly data = inject<CreateTicketDialogData>(DIALOG_DATA);
   private readonly dialogRef = inject(DialogRef);
   private readonly tickets = inject(TicketService);
+  private readonly toast = inject(ToastService);
 
   protected readonly types = inject(TicketTypeService).list;
 
@@ -54,11 +56,8 @@ export class CreateTicketDialog {
           this.dialogRef.close();
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: ticketErrorMessage(error, 'Das Ticket konnte nicht angelegt werden.'),
-            fieldTree: fields.title,
-          };
+          this.toast.error(ticketErrorMessage(error, 'Das Ticket konnte nicht angelegt werden.'));
+          return undefined;
         }
       },
     },

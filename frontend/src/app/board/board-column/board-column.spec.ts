@@ -13,6 +13,7 @@ import { TicketService } from '../data/ticket-service';
 import { TicketTypeService } from '../data/ticket-type-service';
 import { CreateTicketDialog } from './create-ticket-dialog/create-ticket-dialog';
 import { TicketDialog } from './ticket-dialog/ticket-dialog';
+import { ToastService } from '../../toast/toast-service';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };
@@ -26,6 +27,14 @@ const crash: Ticket = {
   content: '',
   position: 0,
 };
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('BoardColumn', () => {
   let fixture: ComponentFixture<BoardColumn>;
@@ -161,7 +170,7 @@ describe('BoardColumn', () => {
       await click('Speichern');
 
       expect(input()?.value).toBe('Done');
-      expect(element.textContent).toContain('Eine Spalte mit diesem Namen gibt es schon.');
+      expect(toastText()).toContain('Eine Spalte mit diesem Namen gibt es schon.');
     });
   });
 
@@ -208,9 +217,7 @@ describe('BoardColumn', () => {
       await new Promise((resolve) => setTimeout(resolve));
       await fixture.whenStable();
 
-      expect(element.querySelector('[role=alert]')?.textContent).toContain(
-        'Der Server ist nicht erreichbar',
-      );
+      expect(toastText()).toContain('Der Server ist nicht erreichbar');
     });
 
     it('explains that a column with tickets cannot be deleted', async () => {
@@ -219,9 +226,7 @@ describe('BoardColumn', () => {
 
       await click('Löschen');
 
-      expect(element.querySelector('[role=alert]')?.textContent).toContain(
-        'Die Spalte enthält noch Tickets.',
-      );
+      expect(toastText()).toContain('Die Spalte enthält noch Tickets.');
     });
 
     it('shows an error when deleting fails', async () => {
@@ -230,9 +235,7 @@ describe('BoardColumn', () => {
 
       await click('Löschen');
 
-      expect(element.querySelector('[role=alert]')?.textContent).toContain(
-        'Der Server ist nicht erreichbar',
-      );
+      expect(toastText()).toContain('Der Server ist nicht erreichbar');
     });
   });
 
@@ -300,9 +303,7 @@ describe('BoardColumn', () => {
 
       await drop(crash, 1);
 
-      expect(element.querySelector('[role=alert]')?.textContent).toContain(
-        'Das Ticket konnte nicht verschoben werden.',
-      );
+      expect(toastText()).toContain('Das Ticket konnte nicht verschoben werden.');
     });
   });
 

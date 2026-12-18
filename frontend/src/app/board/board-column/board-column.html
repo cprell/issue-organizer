@@ -88,14 +88,6 @@
     }
   </div>
 
-  @if (deleteError()) {
-    <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
-  }
-
-  @if (ticketError()) {
-    <p role="alert" class="text-sm text-danger">{{ ticketError() }}</p>
-  }
-
   @if (tickets().length === 0) {
     <p class="text-sm text-ink-muted">Noch keine Tickets</p>
   }

@@ -8,10 +8,11 @@
     [formField]="renameForm.name"
     [attr.aria-invalid]="showError()"
     [attr.aria-describedby]="errorId()"
+    aria-required="true"
     (keydown.escape)="closed.emit()"
-    class="rounded border border-line-strong bg-card px-2 py-1 font-semibold text-ink focus:outline-2 focus:outline-focus"
+    class="rounded border border-line-strong bg-card px-2 py-1 font-semibold text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
   />
-  <p [id]="errorId()" class="text-sm text-danger" aria-live="polite">
+  <p [id]="errorId()" class="sr-only" aria-live="polite">
     @if (showError()) {
       {{ errorMessage() }}
     }

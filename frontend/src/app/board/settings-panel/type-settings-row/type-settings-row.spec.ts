@@ -3,8 +3,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicketType } from '../../data/ticket-type';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { TypeSettingsRow } from './type-settings-row';
+import { ToastService } from '../../../toast/toast-service';
 
 const bug: TicketType = { id: 1, boardId: 1, name: 'Bug', color: 'RED' };
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('TypeSettingsRow', () => {
   let fixture: ComponentFixture<TypeSettingsRow>;
@@ -28,10 +37,6 @@ describe('TypeSettingsRow', () => {
 
   function colorSelect(): HTMLSelectElement {
     return fixture.nativeElement.querySelector('#type-1-color');
-  }
-
-  function errorText(): string {
-    return fixture.nativeElement.querySelector('#type-1-error').textContent.trim();
   }
 
   async function edit(name: string, color: string) {
@@ -76,7 +81,7 @@ describe('TypeSettingsRow', () => {
     click('Typ Bug speichern');
     await fixture.whenStable();
 
-    expect(errorText()).toBe('Einen Typ mit diesem Namen gibt es schon.');
+    expect(toastText()).toBe('Einen Typ mit diesem Namen gibt es schon.');
   });
 
   it('explains why a type in use cannot be deleted', async () => {
@@ -85,6 +90,6 @@ describe('TypeSettingsRow', () => {
     click('Typ Bug löschen');
     await fixture.whenStable();
 
-    expect(errorText()).toContain('„Bug“ wird noch von Tickets verwendet.');
+    expect(toastText()).toContain('„Bug“ wird noch von Tickets verwendet.');
   });
 });

@@ -6,9 +6,18 @@ import { TicketType } from '../../data/ticket-type';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { CreateTicketDialog } from './create-ticket-dialog';
+import { ToastService } from '../../../toast/toast-service';
 
 const bug: TicketType = { id: 1, boardId: 1, name: 'Bug', color: 'RED' };
 const task: TicketType = { id: 3, boardId: 1, name: 'Task', color: 'BLUE' };
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('CreateTicketDialog', () => {
   let fixture: ComponentFixture<CreateTicketDialog>;
@@ -94,6 +103,27 @@ describe('CreateTicketDialog', () => {
     expect(field('summary-error').textContent).toContain('Höchstens 140 Zeichen.');
   });
 
+  it('marks the required fields with an asterisk', async () => {
+    await createDialog();
+
+    const label = (id: string) => element.querySelector(`label[for=create-ticket-${id}]`);
+    expect(label('title')?.textContent?.trim()).toBe('Titel*');
+    expect(label('type')?.textContent?.trim()).toBe('Typ*');
+    expect(label('summary')?.textContent).not.toContain('*');
+  });
+
+  it('shows an invalid field by its border; the message is only for screen readers', async () => {
+    await createDialog();
+    await fill('  ', '1');
+
+    await submit();
+
+    expect(field('title').getAttribute('aria-invalid')).toBe('true');
+    expect(field('title').className).toContain('aria-invalid:border-danger');
+    expect(field('title-error').className).toBe('sr-only');
+    expect(field('summary').getAttribute('aria-invalid')).toBe('false');
+  });
+
   it('does not send a ticket without title', async () => {
     await createDialog();
     await fill('  ', '1');
@@ -104,14 +134,14 @@ describe('CreateTicketDialog', () => {
     expect(field('title-error').textContent).toContain('Bitte gib einen Titel ein.');
   });
 
-  it('stays open with a message when the backend refuses', async () => {
+  it('stays open and shows a toast when the backend refuses', async () => {
     createTicket.mockRejectedValue(new HttpErrorResponse({ status: 404 }));
     await createDialog();
     await fill('Crash', '1');
 
     await submit();
 
-    expect(field('title-error').textContent).toContain('existiert nicht mehr');
+    expect(toastText()).toContain('existiert nicht mehr');
     expect(close).not.toHaveBeenCalled();
   });
 

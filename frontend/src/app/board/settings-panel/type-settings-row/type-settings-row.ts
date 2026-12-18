@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { TicketType } from '../../data/ticket-type';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { COLOR_OPTIONS } from '../../shared/color-options';
@@ -15,13 +16,13 @@ import { TypeLabel } from '../../shared/type-label/type-label';
 })
 export class TypeSettingsRow {
   private readonly service = inject(TicketTypeService);
+  private readonly toast = inject(ToastService);
 
   readonly type = input.required<TicketType>();
 
   protected readonly colorOptions = COLOR_OPTIONS;
   protected readonly idPrefix = computed(() => `type-${this.type().id}`);
   protected readonly deleting = signal(false);
-  protected readonly deleteError = signal<string | undefined>(undefined);
   protected readonly saved = signal(false);
 
   // Starts from the saved type and starts over when a saved version comes back.
@@ -51,11 +52,8 @@ export class TypeSettingsRow {
           this.saved.set(true);
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: typeErrorMessage(error, 'Der Typ konnte nicht gespeichert werden.'),
-            fieldTree: fields.name,
-          };
+          this.toast.error(typeErrorMessage(error, 'Der Typ konnte nicht gespeichert werden.'));
+          return undefined;
         }
       },
     },
@@ -68,12 +66,11 @@ export class TypeSettingsRow {
   protected readonly errorMessage = computed(() => this.typeForm.name().errors()[0]?.message);
 
   protected async remove(): Promise<void> {
-    this.deleteError.set(undefined);
     this.deleting.set(true);
     try {
       await this.service.deleteType(this.type().id);
     } catch (error) {
-      this.deleteError.set(
+      this.toast.error(
         error instanceof HttpErrorResponse && error.status === 409
           ? `„${this.type().name}“ wird noch von Tickets verwendet. Gib ihnen zuerst einen anderen Typ.`
           : typeErrorMessage(error, 'Der Typ konnte nicht gelöscht werden.'),

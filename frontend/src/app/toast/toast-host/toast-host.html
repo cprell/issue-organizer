@@ -1,0 +1,35 @@
+@for (toast of toastService.toasts(); track toast.id) {
+  <div
+    role="alert"
+    class="relative flex items-start gap-3 overflow-hidden rounded-lg border border-danger-line bg-danger-soft px-4 pt-4 pb-5 text-danger shadow-lg"
+  >
+    <p class="flex-1">{{ toast.message }}</p>
+    <button
+      type="button"
+      (click)="toastService.dismiss(toast.id)"
+      aria-label="Meldung schließen"
+      title="Meldung schließen"
+      class="rounded p-0.5 hover:bg-ink/10 focus:outline-2 focus:outline-focus"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-5"
+      >
+        <path d="M6 6l12 12" />
+        <path d="M18 6L6 18" />
+      </svg>
+    </button>
+    <!-- Shows the time left until the toast closes by itself. -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-x-0 bottom-0 h-1 origin-left animate-toast-countdown bg-danger/60"
+      [style.animation-duration.ms]="duration"
+    ></div>
+  </div>
+}

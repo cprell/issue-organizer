@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
+import { ToastService } from '../../../toast/toast-service';
 import { BoardService } from '../../data/board-service';
 import { Column } from '../../data/column';
 import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../../shared/column-name';
@@ -25,6 +26,7 @@ import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../../sha
 })
 export class ColumnRenameForm {
   private readonly board = inject(BoardService);
+  private readonly toast = inject(ToastService);
 
   readonly column = input.required<Column>();
 
@@ -55,11 +57,8 @@ export class ColumnRenameForm {
           this.closed.emit();
           return undefined;
         } catch (error) {
-          return {
-            kind: 'server',
-            message: columnErrorMessage(error, 'Die Spalte konnte nicht umbenannt werden.'),
-            fieldTree: fields.name,
-          };
+          this.toast.error(columnErrorMessage(error, 'Die Spalte konnte nicht umbenannt werden.'));
+          return undefined;
         }
       },
     },

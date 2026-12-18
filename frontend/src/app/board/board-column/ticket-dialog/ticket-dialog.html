@@ -2,7 +2,9 @@
   @if (mode() === 'edit') {
     <h2 id="ticket-dialog-title" class="text-lg font-semibold">Ticket bearbeiten</h2>
     <form [formRoot]="editForm" class="flex flex-col gap-2">
-      <label for="ticket-dialog-edit-title" class="text-sm font-medium">Titel</label>
+      <label for="ticket-dialog-edit-title" class="text-sm font-medium"
+        >Titel<span aria-hidden="true">*</span></label
+      >
       <input
         #titleInput
         id="ticket-dialog-edit-title"
@@ -11,13 +13,16 @@
         [formField]="editForm.title"
         [attr.aria-invalid]="!!titleError()"
         aria-describedby="ticket-dialog-title-error"
-        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
+        aria-required="true"
+        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus aria-invalid:border-danger"
       />
-      <p id="ticket-dialog-title-error" class="text-sm text-danger" aria-live="polite">
+      <p id="ticket-dialog-title-error" class="sr-only" aria-live="polite">
         {{ titleError() }}
       </p>
 
-      <label for="ticket-dialog-edit-type" class="text-sm font-medium">Typ</label>
+      <label for="ticket-dialog-edit-type" class="text-sm font-medium"
+        >Typ<span aria-hidden="true">*</span></label
+      >
       <select
         id="ticket-dialog-edit-type"
         [formField]="editForm.typeId"
@@ -39,9 +44,9 @@
         [formField]="editForm.summary"
         [attr.aria-invalid]="!!summaryError()"
         aria-describedby="ticket-dialog-summary-error"
-        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
+        class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus aria-invalid:border-danger"
       />
-      <p id="ticket-dialog-summary-error" class="text-sm text-danger" aria-live="polite">
+      <p id="ticket-dialog-summary-error" class="sr-only" aria-live="polite">
         {{ summaryError() }}
       </p>
 
@@ -52,7 +57,7 @@
         [rows]="16"
         [formField]="editForm.content"
       />
-      <p id="ticket-dialog-content-error" class="text-sm text-danger" aria-live="polite">
+      <p id="ticket-dialog-content-error" class="sr-only" aria-live="polite">
         {{ contentError() }}
       </p>
 
@@ -94,14 +99,6 @@
       />
     } @else {
       <p class="text-ink-muted">Kein Inhalt.</p>
-    }
-
-    @if (taskError()) {
-      <p role="alert" class="text-sm text-danger">{{ taskError() }}</p>
-    }
-
-    @if (deleteError()) {
-      <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
     }
 
     @if (mode() === 'confirmingDelete') {

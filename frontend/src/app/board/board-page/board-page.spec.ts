@@ -5,9 +5,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BoardPage } from './board-page';
 import { Column } from '../data/column';
+import { ToastService } from '../../toast/toast-service';
 
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };
+
+/** All toast messages shown so far, for tests of failures the server reports. */
+function toastText(): string {
+  return TestBed.inject(ToastService)
+    .toasts()
+    .map((toast) => toast.message)
+    .join('\n');
+}
 
 describe('BoardPage', () => {
   let fixture: ComponentFixture<BoardPage>;
@@ -165,9 +174,7 @@ describe('BoardPage', () => {
       await loadColumns([todo, done]);
 
       expect(headings()).toEqual(['To Do', 'Done']);
-      expect(fixture.nativeElement.querySelector('[role=alert]')?.textContent).toContain(
-        'Die neue Reihenfolge konnte nicht gespeichert werden.',
-      );
+      expect(toastText()).toContain('Die neue Reihenfolge konnte nicht gespeichert werden.');
     });
   });
 });

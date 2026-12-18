@@ -1,6 +1,7 @@
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, inject, signal } from '@angular/core';
 import { BoardColumn } from '../board-column/board-column';
+import { ToastService } from '../../toast/toast-service';
 import { BoardService } from '../data/board-service';
 import { Column } from '../data/column';
 import { TicketService } from '../data/ticket-service';
@@ -19,11 +20,11 @@ import { ThemeToggle } from '../../theme/theme-toggle/theme-toggle';
 })
 export class BoardPage {
   private readonly board = inject(BoardService);
+  private readonly toast = inject(ToastService);
 
   protected readonly columns = this.board.columns;
   protected readonly tickets = inject(TicketService).tickets;
   protected readonly types = inject(TicketTypeService).types;
-  protected readonly moveError = signal<string | undefined>(undefined);
   protected readonly settingsOpen = signal(false);
 
   protected toggleSettings(): void {
@@ -43,11 +44,10 @@ export class BoardPage {
   }
 
   private async moveTo(column: Column, toIndex: number): Promise<void> {
-    this.moveError.set(undefined);
     try {
       await this.board.moveColumn(column.id, toIndex);
     } catch {
-      this.moveError.set(
+      this.toast.error(
         'Die neue Reihenfolge konnte nicht gespeichert werden. Die gespeicherte Reihenfolge wird wieder geladen.',
       );
     }

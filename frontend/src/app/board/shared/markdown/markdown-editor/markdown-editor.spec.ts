@@ -141,6 +141,9 @@ describe('MarkdownEditor', () => {
 
   it('marks the textarea invalid and the field touched like a native control', async () => {
     await type('too long');
+    // Not before the user has left the field, like the other fields of the forms.
+    expect(textarea()?.getAttribute('aria-invalid')).toBe('false');
+
     textarea()!.dispatchEvent(new Event('blur'));
     await fixture.whenStable();
 

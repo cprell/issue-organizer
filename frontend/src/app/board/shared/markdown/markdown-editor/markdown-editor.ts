@@ -82,7 +82,7 @@ const ACTIONS: readonly FormatAction[] = [
 /**
  * A textarea for Markdown with a "Schreiben / Vorschau" switch and a formatting toolbar, as on
  * GitHub. A form control for Signal Forms: bind it with `[formField]` like a textarea; the form
- * then sets `value`, `invalid` and listens to `touch`.
+ * then sets `value`, `invalid` and `touched` and listens to `touch`.
  */
 @Component({
   selector: 'app-markdown-editor',
@@ -95,6 +95,7 @@ export class MarkdownEditor implements FormValueControl<string> {
 
   readonly value = model('');
   readonly invalid = input(false);
+  readonly touched = input(false);
   readonly touch = output<void>();
 
   /** Id of the textarea, for the `for` of the form's label. */

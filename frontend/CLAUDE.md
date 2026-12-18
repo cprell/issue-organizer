@@ -22,7 +22,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 The app has a single user, so accessibility is kept to cheap basics that also make keyboard use pleasant. Do not add more unless asked.
 
 - Use semantic HTML: `<button>` for actions, `<label>` for every form field, headings in order.
-- Keep a visible focus style and readable contrast; never show information by color alone.
+- Keep a visible focus style and readable contrast; never show information by color alone. One exception, chosen by the owner: an invalid form field shows only a `danger` border (`aria-invalid:border-danger`), and its message stays in the DOM as `sr-only`, linked with `aria-describedby`, for screen readers.
+- Required fields: the label ends with `<span aria-hidden="true">*</span>` and the field has `aria-required="true"`.
 - Forms and dialogs work with the keyboard (Enter submits, Escape cancels).
 - Not required: AXE checks, keyboard alternatives to drag and drop, `LiveAnnouncer` announcements, or moving the focus after an element moves or is deleted.
 
