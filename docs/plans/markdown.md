@@ -33,7 +33,7 @@ Branch: `feature/markdown`, created from `develop` before step 1.
 - [x] 6. Ticket dialog shows the content rendered with `MarkdownView`; component test
 - [x] 7. Editor: "Schreiben / Vorschau" switch around the content textarea, used in the dialog's edit form and in `AddTicketForm`, with a hint that Markdown works; tests
 - [x] 8. New plan `docs/plans/markdown-toolbar-and-tasks.md` for the toolbar and clickable task list checkboxes
-- [ ] 9. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
+- [x] 9. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
 
 ## Questions and answers
 
