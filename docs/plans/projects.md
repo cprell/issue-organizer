@@ -39,7 +39,7 @@ Branch: `feature/projects`, created from `develop` before step 1.
 - [x] 4. Frontend: routes `/projects/:boardId`, `BoardService.boardId` from the route, header with project name and back link; component tests
 - [x] 5. Frontend: `ProjectService` and `ProjectsPage` (list, create); tests
 - [x] 6. Frontend: rename and delete a project (confirmation dialog); tests
-- [ ] 7. Wrap-up: `CLAUDE.md` (state, API, routes), full check, pull request against `develop`
+- [x] 7. Wrap-up: `CLAUDE.md` (state, API, routes), full check, pull request against `develop`
 
 ## Answers (2026-12-18)
 
