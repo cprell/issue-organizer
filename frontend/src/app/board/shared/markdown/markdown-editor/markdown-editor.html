@@ -1,28 +1,61 @@
-<div class="flex gap-1 text-sm" role="group" aria-label="Ansicht">
-  <button
-    type="button"
-    (click)="show('write')"
-    [attr.aria-pressed]="tab() === 'write'"
-    class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
-  >
-    Schreiben
-  </button>
-  <button
-    type="button"
-    (click)="show('preview')"
-    [attr.aria-pressed]="tab() === 'preview'"
-    class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
-  >
-    Vorschau
-  </button>
+<div class="flex flex-wrap items-center gap-1">
+  <div class="flex gap-1 text-sm" role="group" aria-label="Ansicht">
+    <button
+      type="button"
+      (click)="show('write')"
+      [attr.aria-pressed]="tab() === 'write'"
+      class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
+    >
+      Schreiben
+    </button>
+    <button
+      type="button"
+      (click)="show('preview')"
+      [attr.aria-pressed]="tab() === 'preview'"
+      class="rounded px-2 py-0.5 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-pressed:bg-ink/10"
+    >
+      Vorschau
+    </button>
+  </div>
+
+  @if (tab() === 'write') {
+    <div class="ml-auto flex gap-0.5" role="toolbar" aria-label="Formatierung">
+      @for (action of actions; track action.label) {
+        <button
+          type="button"
+          (click)="format(action)"
+          [attr.aria-label]="action.label"
+          [title]="titleOf(action)"
+          class="rounded p-1 text-ink-muted hover:bg-ink/10 hover:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+          >
+            @for (path of action.icon; track $index) {
+              <path [attr.d]="path" />
+            }
+          </svg>
+        </button>
+      }
+    </div>
+  }
 </div>
 
 @if (tab() === 'write') {
   <textarea
+    #textarea
     [id]="inputId()"
     [rows]="rows()"
     [value]="value()"
     (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
     (blur)="touch.emit()"
     [attr.aria-invalid]="invalid()"
     [attr.aria-describedby]="describedBy()"
