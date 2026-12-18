@@ -57,10 +57,10 @@ class TicketRepositoryTest {
 		Board otherBoard = boards.save(new Board("Other board"));
 		BoardColumn otherColumn = columns.save(new BoardColumn(otherBoard, "Backlog", 0));
 		TicketType otherType = types.save(new TicketType(otherBoard, "Bug", TypeColor.RED));
-		tickets.save(new Ticket(done, bug, "D0", "", 0));
-		tickets.save(new Ticket(todo, bug, "T1", "", 1));
-		tickets.save(new Ticket(otherColumn, otherType, "Other", "", 0));
-		tickets.save(new Ticket(todo, bug, "T0", "", 0));
+		tickets.save(new Ticket(done, bug, "D0", "", "", 0));
+		tickets.save(new Ticket(todo, bug, "T1", "", "", 1));
+		tickets.save(new Ticket(otherColumn, otherType, "Other", "", "", 0));
+		tickets.save(new Ticket(todo, bug, "T0", "", "", 0));
 
 		assertThat(tickets.findByColumnBoardIdOrderByColumnPositionAscPositionAsc(board.getId()))
 				.extracting(Ticket::getTitle)
@@ -69,9 +69,9 @@ class TicketRepositoryTest {
 
 	@Test
 	void findsAndCountsTicketsOfOneColumn() {
-		tickets.save(new Ticket(todo, bug, "Second", "", 1));
-		tickets.save(new Ticket(todo, bug, "First", "", 0));
-		tickets.save(new Ticket(done, bug, "Elsewhere", "", 0));
+		tickets.save(new Ticket(todo, bug, "Second", "", "", 1));
+		tickets.save(new Ticket(todo, bug, "First", "", "", 0));
+		tickets.save(new Ticket(done, bug, "Elsewhere", "", "", 0));
 
 		assertThat(tickets.findByColumnIdOrderByPositionAsc(todo.getId()))
 				.extracting(Ticket::getTitle)
@@ -82,7 +82,7 @@ class TicketRepositoryTest {
 	@Test
 	void tellsWhetherAColumnOrATypeIsInUse() {
 		TicketType unused = types.save(new TicketType(board, "Idea", TypeColor.PURPLE));
-		tickets.save(new Ticket(todo, bug, "A ticket", "", 0));
+		tickets.save(new Ticket(todo, bug, "A ticket", "", "", 0));
 
 		assertThat(tickets.existsByColumnId(todo.getId())).isTrue();
 		assertThat(tickets.existsByColumnId(done.getId())).isFalse();
@@ -93,7 +93,7 @@ class TicketRepositoryTest {
 	@Test
 	void keepsLongContent() {
 		String content = "Line\n".repeat(2000);
-		Ticket ticket = tickets.saveAndFlush(new Ticket(todo, bug, "Long", content, 0));
+		Ticket ticket = tickets.saveAndFlush(new Ticket(todo, bug, "Long", "", content, 0));
 
 		assertThat(ticket.getId()).isNotNull();
 		assertThat(ticket.getCreatedAt()).isNotNull();
@@ -103,8 +103,20 @@ class TicketRepositoryTest {
 	}
 
 	@Test
+	void keepsSummaryAndRejectsOneThatIsTooLong() {
+		Ticket ticket = tickets.saveAndFlush(new Ticket(todo, bug, "T", "x".repeat(140), "", 0));
+		assertThat(tickets.findById(ticket.getId())).get()
+				.extracting(Ticket::getSummary)
+				.isEqualTo("x".repeat(140));
+
+		assertThatThrownBy(
+				() -> tickets.saveAndFlush(new Ticket(todo, bug, "T2", "x".repeat(141), "", 1)))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
 	void columnWithTicketsCannotBeDeleted() {
-		tickets.saveAndFlush(new Ticket(todo, bug, "A ticket", "", 0));
+		tickets.saveAndFlush(new Ticket(todo, bug, "A ticket", "", "", 0));
 
 		// Plain SQL: Hibernate itself would refuse before the database sees the DELETE.
 		assertThatThrownBy(() -> jdbc.update("DELETE FROM board_column WHERE id = ?", todo.getId()))
@@ -113,7 +125,7 @@ class TicketRepositoryTest {
 
 	@Test
 	void typeWithTicketsCannotBeDeleted() {
-		tickets.saveAndFlush(new Ticket(todo, bug, "A ticket", "", 0));
+		tickets.saveAndFlush(new Ticket(todo, bug, "A ticket", "", "", 0));
 
 		assertThatThrownBy(() -> jdbc.update("DELETE FROM ticket_type WHERE id = ?", bug.getId()))
 				.isInstanceOf(DataIntegrityViolationException.class);
@@ -121,7 +133,7 @@ class TicketRepositoryTest {
 
 	@Test
 	void rejectsBlankTitle() {
-		assertThatThrownBy(() -> tickets.saveAndFlush(new Ticket(todo, bug, "  ", "", 0)))
+		assertThatThrownBy(() -> tickets.saveAndFlush(new Ticket(todo, bug, "  ", "", "", 0)))
 				.isInstanceOf(DataIntegrityViolationException.class)
 				.hasMessageContaining("ck_ticket_title_not_blank");
 	}
