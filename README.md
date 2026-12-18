@@ -1,3 +1,3 @@
 # gamedev-organizer
 
-docker compose up -d -> Postgres
+docker compose up -d
