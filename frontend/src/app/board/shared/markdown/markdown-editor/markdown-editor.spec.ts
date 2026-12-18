@@ -1,6 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormField, form, maxLength } from '@angular/forms/signals';
+import { ToastService } from '../../../../toast/toast-service';
+import { ImageService, UploadedImage } from '../../../data/image-service';
 import { MarkdownEditor } from './markdown-editor';
 
 /** Binds the editor to a Signal Form, as the ticket forms do. */
@@ -16,8 +19,14 @@ class Host {
 describe('MarkdownEditor', () => {
   let fixture: ComponentFixture<Host>;
   let element: HTMLElement;
+  // A stand-in for ImageService: each test decides when and how an upload ends.
+  const upload = vi.fn<(file: File) => Promise<UploadedImage>>();
 
   beforeEach(async () => {
+    upload.mockReset();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ImageService, useValue: { upload } }],
+    });
     fixture = TestBed.createComponent(Host);
     element = fixture.nativeElement;
     await fixture.whenStable();
@@ -99,6 +108,7 @@ describe('MarkdownEditor', () => {
       'Zitat',
       'Code',
       'Link',
+      'Bild',
     ]);
   });
 
@@ -149,5 +159,131 @@ describe('MarkdownEditor', () => {
 
     expect(textarea()?.getAttribute('aria-invalid')).toBe('true');
     expect(fixture.componentInstance.contentForm.content().touched()).toBe(true);
+  });
+
+  describe('images', () => {
+    const shot = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'crash.png', {
+      type: 'image/png',
+    });
+    const content = () => fixture.componentInstance.model().content;
+    const toasts = () =>
+      TestBed.inject(ToastService)
+        .toasts()
+        .map((toast) => toast.message);
+
+    /** An upload that the test ends by hand, to look at the text in between. */
+    function pendingUpload() {
+      let finish!: (image: UploadedImage) => void;
+      let fail!: (error: unknown) => void;
+      upload.mockReturnValueOnce(
+        new Promise((resolve, reject) => {
+          finish = resolve;
+          fail = reject;
+        }),
+      );
+      return { finish: (id: number) => finish({ id, url: `/api/images/${id}` }), fail };
+    }
+
+    /** jsdom cannot build clipboard or drag data, so the event gets a plain object. */
+    function fire(type: string, property: string, data: object): Event {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, property, { value: data });
+      textarea()!.dispatchEvent(event);
+      return event;
+    }
+
+    it('uploads a pasted screenshot and puts it at the cursor, with a placeholder meanwhile', async () => {
+      const pending = pendingUpload();
+      select(5, 5);
+
+      const paste = fire('paste', 'clipboardData', { files: [shot] });
+      await fixture.whenStable();
+
+      expect(paste.defaultPrevented).toBe(true);
+      expect(upload).toHaveBeenCalledWith(shot);
+      expect(content()).toBe('Start\n![Bild wird hochgeladen … (1)]()');
+
+      pending.finish(7);
+      await fixture.whenStable();
+
+      expect(content()).toBe('Start\n![crash](/api/images/7)');
+    });
+
+    it('leaves pasted text to the browser', () => {
+      const paste = fire('paste', 'clipboardData', { files: [] });
+
+      expect(paste.defaultPrevented).toBe(false);
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it('takes dropped image files and refuses the others with a toast', async () => {
+      pendingUpload().finish(8);
+      const pdf = new File(['%PDF'], 'notes.pdf', { type: 'application/pdf' });
+
+      const dragOver = fire('dragover', 'dataTransfer', { types: ['Files'] });
+      const drop = fire('drop', 'dataTransfer', { files: [pdf, shot], types: ['Files'] });
+      await fixture.whenStable();
+      await fixture.whenStable();
+
+      expect(dragOver.defaultPrevented).toBe(true);
+      expect(drop.defaultPrevented).toBe(true);
+      expect(upload).toHaveBeenCalledTimes(1);
+      expect(content()).toContain('![crash](/api/images/8)');
+      expect(toasts()).toEqual(['Nur Bilder können eingefügt werden (PNG, JPEG, GIF oder WebP).']);
+    });
+
+    it('uploads the files picked with the "Bild" button', async () => {
+      pendingUpload().finish(9);
+      const input = element.querySelector<HTMLInputElement>('input[type=file]')!;
+      const openPicker = vi.spyOn(input, 'click').mockImplementation(() => undefined);
+
+      toolbarButton('Bild')!.click();
+      Object.defineProperty(input, 'files', { value: [shot], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await fixture.whenStable();
+
+      expect(openPicker).toHaveBeenCalled();
+      expect(content()).toContain('![crash](/api/images/9)');
+    });
+
+    it('removes the placeholder and explains when the upload fails', async () => {
+      const pending = pendingUpload();
+      select(5, 5);
+      fire('paste', 'clipboardData', { files: [shot] });
+      await fixture.whenStable();
+
+      pending.fail(new HttpErrorResponse({ status: 413 }));
+      await fixture.whenStable();
+
+      expect(content()).toBe('Start\n');
+      expect(toasts()).toEqual(['„crash.png“ ist größer als 10 MB.']);
+    });
+
+    it('does not even try a file over 10 MB', async () => {
+      const huge = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'huge.png', {
+        type: 'image/png',
+      });
+
+      fire('paste', 'clipboardData', { files: [huge] });
+      await fixture.whenStable();
+
+      expect(upload).not.toHaveBeenCalled();
+      expect(content()).toBe('Start');
+      expect(toasts()).toEqual(['„huge.png“ ist größer als 10 MB.']);
+    });
+
+    it('keeps what the user typed during the upload', async () => {
+      const pending = pendingUpload();
+      select(5, 5);
+      fire('paste', 'clipboardData', { files: [shot] });
+      await fixture.whenStable();
+
+      await type(`Before\n${content()}\nafter`);
+      pending.finish(7);
+      await fixture.whenStable();
+
+      expect(content()).toBe('Before\nStart\n![crash](/api/images/7)\nafter');
+    });
   });
 });

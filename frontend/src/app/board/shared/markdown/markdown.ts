@@ -11,6 +11,13 @@ const markdown = new Marked({
   renderer: {
     // Raw HTML in the text is shown as text, not interpreted. Plain Markdown is enough here.
     html: ({ text }) => escapeHtml(text),
+    // An image is a link to itself, so a click shows a large screenshot in full size in a new
+    // tab (the hook below adds target and rel). DOMPurify still checks both URLs.
+    image: ({ href, title, text }) => {
+      const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
+      const image = `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${titleAttribute}>`;
+      return `<a href="${escapeHtml(href)}">${image}</a>`;
+    },
   },
   // Before rendering, so DOMPurify checks the final href (see withScheme).
   walkTokens: (token) => {

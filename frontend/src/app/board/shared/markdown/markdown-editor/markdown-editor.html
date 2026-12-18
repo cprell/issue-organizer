@@ -44,6 +44,36 @@
           </svg>
         </button>
       }
+      <button
+        type="button"
+        (click)="pickFiles()"
+        aria-label="Bild"
+        title="Bild einfügen (auch per Einfügen oder Hineinziehen)"
+        class="rounded p-1 text-ink-muted hover:bg-ink/10 hover:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4"
+        >
+          <path d="M4 5h16v14H4z" />
+          <path d="M4 16l5-5 4 4 2-2 5 5" />
+          <path d="M15 9h.01" />
+        </svg>
+      </button>
+      <input
+        #fileInput
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp"
+        multiple
+        hidden
+        (change)="onFilesPicked($event)"
+      />
     </div>
   }
 </div>
@@ -56,13 +86,21 @@
     [value]="value()"
     (input)="onInput($event)"
     (keydown)="onKeydown($event)"
+    (paste)="onPaste($event)"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+    [class.outline-2]="dragging()"
+    [class.outline-dashed]="dragging()"
+    [class.outline-focus]="dragging()"
     (blur)="touch.emit()"
     [attr.aria-invalid]="invalid() && touched()"
     [attr.aria-describedby]="describedBy()"
     class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus aria-invalid:border-danger"
   ></textarea>
   <p class="text-xs text-ink-muted">
-    Markdown möglich: **fett**, *kursiv*, # Überschrift, - Liste, - [ ] Aufgabe, [Link](https://…)
+    Markdown möglich: **fett**, *kursiv*, # Überschrift, - Liste, - [ ] Aufgabe, [Link](https://…).
+    Bilder per Strg+V, Hineinziehen oder „Bild“ (bis 10 MB).
   </p>
 } @else {
   <div class="min-h-16 rounded border border-line bg-card px-2 py-1">

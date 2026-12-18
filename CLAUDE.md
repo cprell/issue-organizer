@@ -34,7 +34,7 @@ Frontend (run in `frontend/`, after `npm install`):
 
 ## Known pitfalls
 
-- `npm test` sometimes fails at start for every spec file with "Vitest failed to find the runner". It is not caused by the code: run it again.
+- `npm test` sometimes fails at start for every spec file with "Vitest failed to find the runner". It is not caused by the code: run it again (it can take several tries in a row; running the spec folders one by one with `--include` also works).
 - A service or component that injects `BoardService` also starts its `httpResource` for the columns. In tests of other services (and components that only need the board id) provide a stand-in `{ provide: BoardService, useValue: { boardId: signal(1) } }`; otherwise `whenStable()` times out and `http.verify()` finds an open request.
 - A new `httpResource` on the board page sends one more request in `board-page.spec.ts`; flush it there (see `flushTypes()`).
 - An `httpResource`'s `value()` throws while the resource is in an error state. Check `error()` first in templates that are rendered anyway (e.g. the hidden settings panel).
