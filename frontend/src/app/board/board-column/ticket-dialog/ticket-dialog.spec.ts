@@ -48,7 +48,7 @@ describe('TicketDialog', () => {
         {
           provide: TicketTypeService,
           useValue: {
-            types: { value: signal([bug, task]) },
+            list: signal([bug, task]),
             byId: signal(
               new Map([
                 [1, bug],

@@ -45,7 +45,7 @@ export class TicketDialog {
   private readonly ticketService = inject(TicketService);
   private readonly injector = inject(Injector);
 
-  protected readonly types = inject(TicketTypeService).types;
+  protected readonly types = inject(TicketTypeService).list;
   private readonly typesById = inject(TicketTypeService).byId;
 
   /** Read from the service, so the dialog shows saved changes at once. */
