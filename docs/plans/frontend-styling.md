@@ -18,6 +18,7 @@ Branch: `feature/styling`, created from `develop` (after `feature/markdown` was 
 - **Legend removed:** `type-legend/` and its spec are deleted. The type names stay visible on every card.
 - **Settings panel in two columns** on wide screens (`Spalten` | `Ticket-Typen`), stacked on narrow ones. `AddColumnForm` moves from the board row into the panel (folder `settings-bar/add-column-form/`). The type rows get a compact grid layout. The "Einstellungen" button moves into the header row next to the title.
 - **`SettingsBar` became `SettingsPanel`** (folder `settings-panel/`): the board page owns the open state and the button in the header; the panel only shows the content. The type load error, formerly shown by the legend, is now an alert on the board page (like the tickets error) and a short note in the panel.
+- **Dark mode:** `styles.css` overrides the same tokens under `.dark` (in `@layer base`, which comes after Tailwind's theme layer) and sets `color-scheme`; `@custom-variant dark` makes `dark:` utilities follow the class (used only for `dark:prose-invert`). `ThemeService` and `ThemeToggle` live in `src/app/theme/` since they are app-wide, not board code. The service follows the system (`matchMedia`, also live changes) until the user toggles; the choice goes to `localStorage` (`theme`). A small inline script in `index.html` sets the class before the first paint, so a dark page does not flash light. The toggle is one button with a fixed label ("Dunkles Design") and `aria-pressed`. *Alternative:* a three-way choice (hell, dunkel, System); more UI for little gain.
 - **Empty board text** changes from "Lege rechts die erste an" to a hint to the settings, which opens the panel.
 - **Column header:** drag handle, name, ticket count and icon buttons (inline SVG pencil and trash, `aria-label` and `title`) in one row; rename form or delete question below it; then a divider (`border-b`), then the tickets.
 - **Card motion:** hover lift with Tailwind (`hover:-translate-y-0.5`, off with `motion-reduce:`). Dragging keeps the plain CDK look: a tilt and a richer drag effect were tried and removed at the owner's request.
@@ -28,7 +29,7 @@ Branch: `feature/styling`, created from `develop` (after `feature/markdown` was 
 - [x] 2. Settings panel: remove the legend, header row with the button, two-column layout, move `AddColumnForm` into it, compact type rows, new empty-board text; component tests
 - [x] 3. Column and cards: icon buttons in the header row, divider under it, ticket count; cards lift on hover; component tests where behaviour changes
 - [x] 4. Font: Nunito was tried and dropped at the owner's request; the system font stays
-- [ ] 5. Dark mode: dark values for all tokens under `.dark`, `@custom-variant dark`, `prose-invert` for Markdown, a toggle in the header (follows the system by default, choice kept in `localStorage`); tests for the toggle
+- [x] 5. Dark mode: dark values for all tokens under `.dark`, `@custom-variant dark`, `prose-invert` for Markdown, a toggle in the header (follows the system by default, choice kept in `localStorage`); tests for the toggle
 - [ ] 6. Wrap-up: `CLAUDE.md` (layout, palette convention), full check, pull request against `develop`
 
 ## Questions and answers

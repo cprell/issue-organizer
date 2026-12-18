@@ -1,16 +1,19 @@
 <div class="p-6">
   <header class="mb-4 flex items-center justify-between gap-4">
     <h1 class="text-2xl font-bold">Board</h1>
-    <button
-      type="button"
-      [attr.aria-expanded]="settingsOpen()"
-      aria-controls="board-settings"
-      (click)="toggleSettings()"
-      class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
-    >
-      <span aria-hidden="true">{{ settingsOpen() ? '▾' : '▸' }}</span>
-      Einstellungen
-    </button>
+    <div class="flex items-center gap-2">
+      <app-theme-toggle />
+      <button
+        type="button"
+        [attr.aria-expanded]="settingsOpen()"
+        aria-controls="board-settings"
+        (click)="toggleSettings()"
+        class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+      >
+        <span aria-hidden="true">{{ settingsOpen() ? '▾' : '▸' }}</span>
+        Einstellungen
+      </button>
+    </div>
   </header>
   <!-- Kept in the DOM while closed, so aria-controls always points to an element. -->
   <app-settings-panel id="board-settings" class="mb-6 block" [hidden]="!settingsOpen()" />

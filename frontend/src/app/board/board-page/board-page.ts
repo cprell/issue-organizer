@@ -6,11 +6,15 @@ import { Column } from '../data/column';
 import { TicketService } from '../data/ticket-service';
 import { TicketTypeService } from '../data/ticket-type-service';
 import { SettingsPanel } from '../settings-panel/settings-panel';
+import { ThemeToggle } from '../../theme/theme-toggle/theme-toggle';
 
-/** The board: a header with the settings button, the settings panel and the columns from left to right. */
+/**
+ * The board: a header with the theme and settings buttons, the settings panel and the columns
+ * from left to right.
+ */
 @Component({
   selector: 'app-board-page',
-  imports: [BoardColumn, CdkDrag, CdkDropList, SettingsPanel],
+  imports: [BoardColumn, CdkDrag, CdkDropList, SettingsPanel, ThemeToggle],
   templateUrl: './board-page.html',
 })
 export class BoardPage {

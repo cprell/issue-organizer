@@ -6,6 +6,18 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Sets the theme before the first paint, so a dark page does not flash light while Angular
+      // starts. Same rule as ThemeService: the stored choice, otherwise the system setting.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {
+        // No storage access: ThemeService decides once Angular runs.
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>
