@@ -22,6 +22,7 @@ const purifier = DOMPurify(window);
 purifier.addHook('afterSanitizeAttributes', (node) => {
   // Links open in a new tab, so the board stays open; noopener keeps the new page away from it.
   if (node.tagName === 'A' && node.hasAttribute('href')) {
+    node.setAttribute('href', withScheme(node.getAttribute('href') ?? ''));
     node.setAttribute('target', '_blank');
     node.setAttribute('rel', 'noopener noreferrer');
   }
@@ -34,6 +35,17 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
 export function renderMarkdown(text: string): string {
   const html = markdown.parse(text, { async: false });
   return purifier.sanitize(html, { USE_PROFILES: { html: true } });
+}
+
+/**
+ * `[Docs](www.example.com)` would be a path relative to the app (localhost:4200/www.example.com).
+ * Tickets have no use for relative links, so a link without a scheme gets https://. Runs after
+ * DOMPurify has checked the href, and a link with a scheme (e.g. mailto:) stays as it is.
+ */
+function withScheme(href: string): string {
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href);
+  const isLocal = /^[/#?]/.test(href);
+  return hasScheme || isLocal || href === '' ? href : `https://${href}`;
 }
 
 function escapeHtml(text: string): string {

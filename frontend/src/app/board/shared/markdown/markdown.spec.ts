@@ -45,6 +45,15 @@ describe('renderMarkdown', () => {
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
+  it('treats a link without scheme as a web address, not as a page of the app', () => {
+    const href = (text: string) => render(text).querySelector('a')?.getAttribute('href');
+
+    expect(href('[Google](www.google.de)')).toBe('https://www.google.de');
+    expect(href('[Docs](https://example.com/a)')).toBe('https://example.com/a');
+    expect(href('[Mail](mailto:me@example.com)')).toBe('mailto:me@example.com');
+    expect(href('[Top](#top)')).toBe('#top');
+  });
+
   describe('removes everything that could run code', () => {
     it('shows raw HTML as text', () => {
       const html = render('<script>alert(1)</script>\n\n<b>bold</b>');
