@@ -1,4 +1,4 @@
-# Check out text files with LF on every machine, so Prettier and the tools agree.
+# Check out text files with LF on every machine -> Prettier and the tools agree.
 * text=auto eol=lf
 
 # Windows batch files need CRLF to run reliably.

@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
+A short architecture overview for newcomers is in [docs/architecture.md](docs/architecture.md); keep it in step when the structure changes.
+
 `gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. Done so far: several projects (an overview to create, rename and delete them; each project is one board with its own columns, types, tickets and images), the board's columns (create, rename, delete, reorder) and tickets (create, edit, delete, move within and between columns), each with a configurable ticket type that colors it, an optional short summary shown on the card, and Markdown content (editor with a formatting toolbar; task list checkboxes can be ticked in the ticket dialog; screenshots and other images pasted, dropped or picked into the text). Tickets are created and edited in wide dialogs. The frontend has a pastel look with a dark mode.
 
 Layout:
@@ -124,10 +126,10 @@ Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `
 
 ## Working with the owner
 
-This is a learning project. The owner builds it to learn Java and Spring Boot, Angular, databases, and working with a coding agent (including writing skills). Their understanding of the code matters more than speed.
+The owner is an experienced software developer. This project is where they deepen their knowledge of Spring Boot, Angular and Postgres and try out an agentic workflow (planning with an agent, project skills, reviews). They stay in control of the code: every change should be easy to follow and review.
 
 - Talk to the owner in German. Write code, comments, commit messages and docs in English.
-- Keep explanations short: say what happens and what was done. Explain a decision only when it matters, in one line (why, and the alternative if useful); details belong in code comments.
+- Keep explanations short and on a senior level: say what happens and what was done, skip the basics. Explain a decision only when it matters, in one line (why, and the alternative if useful); details belong in code comments.
 - Plan before coding anything larger than a small fix, and ask about decisions that are the owner's to make, each with a recommendation.
 - Keep changes small enough to read in one sitting. The owner reviews and commits; do not commit unless asked.
 - The owner works on several machines. Anything a future session needs (conventions, plans, preferences) belongs in the repo: this file, `docs/plans/`, `.claude/skills/`. Local agent memory does not travel between machines.

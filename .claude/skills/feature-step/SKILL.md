@@ -5,7 +5,7 @@ description: Plans a feature of the gamedev-organizer ticket system in small ste
 
 # Feature step
 
-The user builds this ticket system to learn Java/Spring, Angular, databases and working with an agent. That shapes everything here: small steps they can read in one sitting, and by default a stop after every step so they commit the code themselves. Speed matters less than the user understanding what was built.
+The user is an experienced developer who uses this ticket system to deepen their knowledge of Spring Boot, Angular and Postgres and to work with an agentic workflow. That shapes everything here: small steps they can read in one sitting, and by default a stop after every step so they review and commit the code themselves. Staying in control of what was built matters more than speed.
 
 Talk to the user in German. Write code, comments, commit messages and the plan file in English, like the rest of the repo.
 
@@ -28,7 +28,7 @@ Find the plan from the user's words (feature name or step number). If several pl
 1. Read the root `CLAUDE.md` (and `frontend/CLAUDE.md` if the frontend is involved) and look at the code the feature touches.
 2. Write the plan file. Cut the work along the layers: migration, entity and repository, service, controller with DTOs, then frontend in pieces the size of one screen feature (show and create, edit and delete, reorder, ...). Each step brings its own tests. The last step is the wrap-up (see below).
 3. Show the plan in the chat, briefly, with the questions where the user's answer changes the design. Give a recommendation for each question.
-4. Also ask for the mode, with a recommendation: **step by step** for things the user wants to learn (new layers, new libraries), **all at once** for routine work (refactoring, small additions).
+4. Also ask for the mode, with a recommendation: **step by step** for things the user wants to look at closely (new layers, new libraries), **all at once** for routine work (refactoring, small additions).
 5. Stop. Write no code until the user agrees. Record their answers and the mode in the plan file.
 
 ## Modes
