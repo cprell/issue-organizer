@@ -28,15 +28,30 @@
         }
       </select>
 
-      <label for="ticket-dialog-edit-content" class="text-sm font-medium">Inhalt</label>
-      <textarea
-        id="ticket-dialog-edit-content"
-        rows="10"
-        [formField]="editForm.content"
-        [attr.aria-invalid]="!!contentError()"
-        aria-describedby="ticket-dialog-content-error"
+      <label for="ticket-dialog-edit-summary" class="text-sm font-medium"
+        >Zusammenfassung
+        <span class="font-normal text-slate-600">(optional, für die Karte)</span></label
+      >
+      <input
+        id="ticket-dialog-edit-summary"
+        type="text"
+        autocomplete="off"
+        [formField]="editForm.summary"
+        [attr.aria-invalid]="!!summaryError()"
+        aria-describedby="ticket-dialog-summary-error"
         class="rounded border border-slate-400 bg-white px-2 py-1 focus:outline-2 focus:outline-blue-700"
-      ></textarea>
+      />
+      <p id="ticket-dialog-summary-error" class="text-sm text-red-700" aria-live="polite">
+        {{ summaryError() }}
+      </p>
+
+      <label for="ticket-dialog-edit-content" class="text-sm font-medium">Inhalt</label>
+      <app-markdown-editor
+        inputId="ticket-dialog-edit-content"
+        describedBy="ticket-dialog-content-error"
+        [rows]="10"
+        [formField]="editForm.content"
+      />
       <p id="ticket-dialog-content-error" class="text-sm text-red-700" aria-live="polite">
         {{ contentError() }}
       </p>
@@ -66,10 +81,13 @@
       @if (type(); as ticketType) {
         <div><app-type-label [type]="ticketType" /></div>
       }
+      @if (ticket.summary) {
+        <p class="break-words text-slate-700">{{ ticket.summary }}</p>
+      }
     </div>
 
     @if (ticket.content) {
-      <p class="break-words whitespace-pre-wrap text-slate-800">{{ ticket.content }}</p>
+      <app-markdown-view [text]="ticket.content" />
     } @else {
       <p class="text-slate-600">Kein Inhalt.</p>
     }

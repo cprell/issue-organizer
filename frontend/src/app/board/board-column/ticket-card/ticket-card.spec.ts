@@ -11,6 +11,7 @@ const crash: Ticket = {
   columnId: 10,
   typeId: 1,
   title: 'Crash on start',
+  summary: 'Game freezes on the title screen',
   content: 'Steps to reproduce',
   position: 0,
 };
@@ -29,10 +30,18 @@ describe('TicketCard', () => {
     await fixture.whenStable();
   });
 
-  it('shows title, type and content', () => {
+  it('shows title, type and summary, but not the content', () => {
     expect(element.querySelector('h3')?.textContent?.trim()).toBe('Crash on start');
     expect(element.querySelector('app-type-label')?.textContent?.trim()).toBe('Bug');
-    expect(element.textContent).toContain('Steps to reproduce');
+    expect(element.textContent).toContain('Game freezes on the title screen');
+    expect(element.textContent).not.toContain('Steps to reproduce');
+  });
+
+  it('shows no summary paragraph when the ticket has none', async () => {
+    fixture.componentRef.setInput('ticket', { ...crash, summary: '' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('p')).toBeNull();
   });
 
   it('is tinted in the color of its type', () => {

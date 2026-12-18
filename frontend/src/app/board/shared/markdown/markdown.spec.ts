@@ -1,0 +1,81 @@
+import { renderMarkdown } from './markdown';
+
+/** Parses the rendered HTML, so the tests look at elements instead of exact strings. */
+function render(text: string): HTMLElement {
+  const container = document.createElement('div');
+  container.innerHTML = renderMarkdown(text);
+  return container;
+}
+
+describe('renderMarkdown', () => {
+  it('formats headings, emphasis, lists, code and quotes', () => {
+    const html = render(
+      '# Title\n\n**bold** *italic* `code`\n\n- one\n- two\n\n> quote\n\n```\nblock\n```',
+    );
+
+    expect(html.querySelector('h1')?.textContent).toBe('Title');
+    expect(html.querySelector('strong')?.textContent).toBe('bold');
+    expect(html.querySelector('em')?.textContent).toBe('italic');
+    expect(html.querySelector('p code')?.textContent).toBe('code');
+    expect(html.querySelectorAll('ul li')).toHaveLength(2);
+    expect(html.querySelector('blockquote')?.textContent?.trim()).toBe('quote');
+    expect(html.querySelector('pre code')?.textContent).toBe('block\n');
+  });
+
+  it('knows the GitHub extras: tables, task lists, strikethrough, autolinks', () => {
+    const html = render(
+      '| A | B |\n|---|---|\n| 1 | 2 |\n\n- [x] done\n- [ ] open\n\n~~old~~ https://example.com',
+    );
+
+    expect(html.querySelectorAll('table td')).toHaveLength(2);
+    const boxes = html.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
+    expect([...boxes].map((box) => box.checked)).toEqual([true, false]);
+    expect(html.querySelector('del')?.textContent).toBe('old');
+    expect(html.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
+  });
+
+  it('keeps single line breaks, like GitHub issues', () => {
+    expect(render('Line 1\nLine 2').querySelector('br')).not.toBeNull();
+  });
+
+  it('opens links in a new tab without access to the board', () => {
+    const link = render('[Docs](https://example.com)').querySelector('a');
+
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('treats a link without scheme as a web address, not as a page of the app', () => {
+    const href = (text: string) => render(text).querySelector('a')?.getAttribute('href');
+
+    expect(href('[Google](www.google.de)')).toBe('https://www.google.de');
+    expect(href('[Dev](localhost:4200/board)')).toBe('https://localhost:4200/board');
+    expect(href('[Wiki](example.com:8080)')).toBe('https://example.com:8080');
+    expect(href('[Call](tel:+49123)')).toBe('tel:+49123');
+    expect(href('[Docs](https://example.com/a)')).toBe('https://example.com/a');
+    expect(href('[Mail](mailto:me@example.com)')).toBe('mailto:me@example.com');
+    expect(href('[Top](#top)')).toBe('#top');
+  });
+
+  describe('removes everything that could run code', () => {
+    it('shows raw HTML as text', () => {
+      const html = render('<script>alert(1)</script>\n\n<b>bold</b>');
+
+      expect(html.querySelector('script')).toBeNull();
+      expect(html.querySelector('b')).toBeNull();
+      expect(html.textContent).toContain('<b>bold</b>');
+    });
+
+    it('drops javascript: links', () => {
+      const link = render('[click](javascript:alert(1))').querySelector('a');
+
+      expect(link?.getAttribute('href') ?? '').not.toContain('javascript');
+    });
+
+    it('drops event handlers smuggled into an image', () => {
+      const image = render('![x](x.png" onerror="alert(1))').querySelector('img');
+
+      expect(image?.hasAttribute('onerror') ?? false).toBe(false);
+    });
+  });
+});

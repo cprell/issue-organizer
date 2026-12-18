@@ -34,7 +34,7 @@ export class TicketService {
     return created;
   }
 
-  /** Changes title, content and type. Rejects with the HttpErrorResponse on failure. */
+  /** Changes title, summary, content and type. Rejects with the HttpErrorResponse on failure. */
   async updateTicket(ticketId: number, draft: TicketDraft): Promise<Ticket> {
     const updated = await firstValueFrom(
       this.http.patch<Ticket>(`/api/tickets/${ticketId}`, draft),

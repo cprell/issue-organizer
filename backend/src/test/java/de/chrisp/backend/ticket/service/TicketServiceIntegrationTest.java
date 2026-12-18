@@ -67,10 +67,10 @@ class TicketServiceIntegrationTest {
 
 	@Test
 	void moveBetweenColumnsCommitsBothColumnsWithoutGaps() {
-		long a = service.createTicket(todo, "A", "", bug).getId();
-		long b = service.createTicket(todo, "B", "", bug).getId();
-		service.createTicket(todo, "C", "", bug);
-		service.createTicket(done, "X", "", bug);
+		long a = service.createTicket(todo, "A", "", "", bug).getId();
+		long b = service.createTicket(todo, "B", "", "", bug).getId();
+		service.createTicket(todo, "C", "", "", bug);
+		service.createTicket(done, "X", "", "", bug);
 
 		service.moveTicket(b, done, 0);
 		service.moveTicket(a, done, 2);
@@ -80,8 +80,8 @@ class TicketServiceIntegrationTest {
 
 	@Test
 	void moveInsideAColumnCommitsSwappedPositions() {
-		long a = service.createTicket(todo, "A", "", bug).getId();
-		service.createTicket(todo, "B", "", bug);
+		long a = service.createTicket(todo, "A", "", "", bug).getId();
+		service.createTicket(todo, "B", "", "", bug);
 
 		service.moveTicket(a, todo, 1);
 
@@ -90,9 +90,9 @@ class TicketServiceIntegrationTest {
 
 	@Test
 	void deleteCommitsPositionsWithoutGap() {
-		service.createTicket(todo, "A", "", bug);
-		long b = service.createTicket(todo, "B", "", bug).getId();
-		service.createTicket(todo, "C", "", bug);
+		service.createTicket(todo, "A", "", "", bug);
+		long b = service.createTicket(todo, "B", "", "", bug).getId();
+		service.createTicket(todo, "C", "", "", bug);
 
 		service.deleteTicket(b);
 
@@ -101,7 +101,7 @@ class TicketServiceIntegrationTest {
 
 	@Test
 	void ticketsCanBeTurnedIntoResponsesOutsideTheTransaction() {
-		service.createTicket(todo, "A", "", bug);
+		service.createTicket(todo, "A", "", "", bug);
 
 		// Column and type are lazy; reading their ids after the transaction must not fail.
 		Ticket ticket = service.getTickets(boardId).getFirst();
@@ -112,7 +112,7 @@ class TicketServiceIntegrationTest {
 
 	@Test
 	void columnWithTicketsCannotBeDeleted() {
-		service.createTicket(todo, "A", "", bug);
+		service.createTicket(todo, "A", "", "", bug);
 
 		assertThatThrownBy(() -> columnService.deleteColumn(todo))
 				.isInstanceOf(ColumnNotEmptyException.class);

@@ -5,8 +5,8 @@ import { TYPE_COLOR_STYLES } from '../../shared/type-colors';
 import { TypeLabel } from '../../shared/type-label/type-label';
 
 /**
- * One ticket in a column: title, type label and the start of its content, tinted by type. The
- * title opens the details, which the column shows.
+ * One ticket in a column: title, type label and the summary, tinted by type. The content is
+ * shown only in the details, which the title opens (the column shows them).
  */
 @Component({
   selector: 'app-ticket-card',

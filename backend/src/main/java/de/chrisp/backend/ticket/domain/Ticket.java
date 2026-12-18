@@ -34,6 +34,11 @@ public class Ticket {
 	@Column(nullable = false, length = 200)
 	private String title;
 
+	/** Short plain text for the card; empty when there is none. */
+	@Column(nullable = false, length = 140)
+	private String summary;
+
+	/** Markdown, rendered by the frontend; empty when there is none. */
 	@Column(nullable = false, columnDefinition = "text")
 	private String content;
 
@@ -53,17 +58,25 @@ public class Ticket {
 	protected Ticket() {
 	}
 
-	public Ticket(BoardColumn column, TicketType type, String title, String content, int position) {
+	public Ticket(
+			BoardColumn column,
+			TicketType type,
+			String title,
+			String summary,
+			String content,
+			int position) {
 		this.column = column;
 		this.type = type;
 		this.title = title;
+		this.summary = summary;
 		this.content = content;
 		this.position = position;
 	}
 
 	/** Changes what the ticket says and what kind it is; where it is stays the same. */
-	public void edit(String newTitle, String newContent, TicketType newType) {
+	public void edit(String newTitle, String newSummary, String newContent, TicketType newType) {
 		this.title = newTitle;
+		this.summary = newSummary;
 		this.content = newContent;
 		this.type = newType;
 	}
@@ -88,6 +101,10 @@ public class Ticket {
 
 	public String getTitle() {
 		return title;
+	}
+
+	public String getSummary() {
+		return summary;
 	}
 
 	public String getContent() {

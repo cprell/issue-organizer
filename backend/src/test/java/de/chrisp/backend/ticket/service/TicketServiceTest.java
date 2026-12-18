@@ -88,9 +88,11 @@ class TicketServiceTest {
 			when(tickets.countByColumnId(10L)).thenReturn(3L);
 			when(tickets.save(any(Ticket.class))).thenAnswer(call -> call.getArgument(0));
 
-			Ticket created = service.createTicket(10L, "  Crash on start ", " Steps: ... \n", 20L);
+			Ticket created = service.createTicket(
+					10L, "  Crash on start ", " Game crashes ", " Steps: ... \n", 20L);
 
 			assertThat(created.getTitle()).isEqualTo("Crash on start");
+			assertThat(created.getSummary()).isEqualTo("Game crashes");
 			assertThat(created.getContent()).isEqualTo("Steps: ...");
 			assertThat(created.getPosition()).isEqualTo(3);
 			assertThat(created.getColumn()).isSameAs(todo);
@@ -98,12 +100,25 @@ class TicketServiceTest {
 		}
 
 		@Test
-		void storesMissingContentAsEmptyText() {
+		void storesMissingSummaryAndContentAsEmptyText() {
 			when(columns.findById(10L)).thenReturn(Optional.of(todo));
 			when(types.findById(20L)).thenReturn(Optional.of(bug));
 			when(tickets.save(any(Ticket.class))).thenAnswer(call -> call.getArgument(0));
 
-			assertThat(service.createTicket(10L, "Title", null, 20L).getContent()).isEmpty();
+			Ticket created = service.createTicket(10L, "Title", null, null, 20L);
+
+			assertThat(created.getSummary()).isEmpty();
+			assertThat(created.getContent()).isEmpty();
+		}
+
+		@Test
+		void failsWhenSummaryIsTooLong() {
+			when(columns.findById(10L)).thenReturn(Optional.of(todo));
+			when(types.findById(20L)).thenReturn(Optional.of(bug));
+
+			assertThatThrownBy(() -> service.createTicket(10L, "Title", "x".repeat(141), "", 20L))
+					.isInstanceOf(InvalidTicketException.class);
+			verify(tickets, never()).save(any());
 		}
 
 		@Test
@@ -111,7 +126,7 @@ class TicketServiceTest {
 			when(columns.findById(10L)).thenReturn(Optional.of(todo));
 			when(types.findById(20L)).thenReturn(Optional.of(bug));
 
-			assertThatThrownBy(() -> service.createTicket(10L, "  ", "", 20L))
+			assertThatThrownBy(() -> service.createTicket(10L, "  ", "", "", 20L))
 					.isInstanceOf(InvalidTicketException.class);
 			verify(tickets, never()).save(any());
 		}
@@ -121,7 +136,7 @@ class TicketServiceTest {
 			when(columns.findById(10L)).thenReturn(Optional.of(todo));
 			when(types.findById(20L)).thenReturn(Optional.of(bug));
 
-			assertThatThrownBy(() -> service.createTicket(10L, "Title", "x".repeat(10_001), 20L))
+			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", "x".repeat(10_001), 20L))
 					.isInstanceOf(InvalidTicketException.class);
 		}
 
@@ -129,7 +144,7 @@ class TicketServiceTest {
 		void failsWhenColumnDoesNotExist() {
 			when(columns.findById(10L)).thenReturn(Optional.empty());
 
-			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", 20L))
+			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", "", 20L))
 					.isInstanceOf(ColumnNotFoundException.class);
 		}
 
@@ -138,7 +153,7 @@ class TicketServiceTest {
 			when(columns.findById(10L)).thenReturn(Optional.of(todo));
 			when(types.findById(20L)).thenReturn(Optional.empty());
 
-			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", 20L))
+			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", "", 20L))
 					.isInstanceOf(TicketTypeNotFoundException.class);
 		}
 
@@ -149,7 +164,7 @@ class TicketServiceTest {
 			when(columns.findById(10L)).thenReturn(Optional.of(todo));
 			when(types.findById(21L)).thenReturn(Optional.of(foreign));
 
-			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", 21L))
+			assertThatThrownBy(() -> service.createTicket(10L, "Title", "", "", 21L))
 					.isInstanceOf(InvalidTicketException.class);
 		}
 	}
@@ -158,15 +173,16 @@ class TicketServiceTest {
 	class UpdateTicket {
 
 		@Test
-		void changesTitleContentAndType() {
+		void changesTitleSummaryContentAndType() {
 			Ticket ticket = ticket(1L, todo, "Old", 0);
 			TicketType task = withId(new TicketType(board, "Task", TypeColor.BLUE), 22L);
 			when(tickets.findById(1L)).thenReturn(Optional.of(ticket));
 			when(types.findById(22L)).thenReturn(Optional.of(task));
 
-			service.updateTicket(1L, " New ", "Text", 22L);
+			service.updateTicket(1L, " New ", " Short ", "Text", 22L);
 
 			assertThat(ticket.getTitle()).isEqualTo("New");
+			assertThat(ticket.getSummary()).isEqualTo("Short");
 			assertThat(ticket.getContent()).isEqualTo("Text");
 			assertThat(ticket.getType()).isSameAs(task);
 			assertThat(ticket.getColumn()).isSameAs(todo);
@@ -178,7 +194,7 @@ class TicketServiceTest {
 			when(tickets.findById(1L)).thenReturn(Optional.of(ticket));
 			when(types.findById(20L)).thenReturn(Optional.of(bug));
 
-			assertThatThrownBy(() -> service.updateTicket(1L, " ", "", 20L))
+			assertThatThrownBy(() -> service.updateTicket(1L, " ", "", "", 20L))
 					.isInstanceOf(InvalidTicketException.class);
 			assertThat(ticket.getTitle()).isEqualTo("Old");
 		}
@@ -187,7 +203,7 @@ class TicketServiceTest {
 		void failsWhenTicketDoesNotExist() {
 			when(tickets.findById(99L)).thenReturn(Optional.empty());
 
-			assertThatThrownBy(() -> service.updateTicket(99L, "Title", "", 20L))
+			assertThatThrownBy(() -> service.updateTicket(99L, "Title", "", "", 20L))
 					.isInstanceOf(TicketNotFoundException.class);
 		}
 	}
@@ -325,7 +341,7 @@ class TicketServiceTest {
 	}
 
 	private Ticket ticket(long id, BoardColumn column, String title, int position) {
-		return withId(new Ticket(column, bug, title, "", position), id);
+		return withId(new Ticket(column, bug, title, "", "", position), id);
 	}
 
 	private static <T> T withId(T entity, long id) {

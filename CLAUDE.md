@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. Done so far: the board's columns (create, rename, delete, reorder) and tickets (create, edit, delete, move within and between columns), each with a configurable ticket type that colors it.
+`gamedev-organizer` is a ticket system (a board like Jira) in a monorepo: a Spring Boot backend, an Angular frontend and a Postgres database run through Docker Compose. Done so far: the board's columns (create, rename, delete, reorder) and tickets (create, edit, delete, move within and between columns), each with a configurable ticket type that colors it, an optional short summary shown on the card, and Markdown content.
 
 Layout:
 - `backend/`: Spring Boot 4.2, Java 25, Maven (wrapper included). Package `de.chrisp.backend`. Uses Spring Web MVC, Spring Data JPA, Flyway and Bean Validation.
@@ -71,13 +71,13 @@ All endpoints live under `/api`. Bodies are JSON; errors are RFC 9457 problem de
 | PATCH | `/api/ticket-types/{typeId}` | `{ "name", "color" }` | 200 |
 | DELETE | `/api/ticket-types/{typeId}` | – | 204; 409 while tickets use it |
 | GET | `/api/boards/{boardId}/tickets` | – | 200, ordered by column, then position |
-| POST | `/api/columns/{columnId}/tickets` | `{ "title", "content", "typeId" }`, content optional | 201 with `Location`, ticket appended at the bottom |
+| POST | `/api/columns/{columnId}/tickets` | `{ "title", "summary", "content", "typeId" }`, summary and content optional | 201 with `Location`, ticket appended at the bottom |
 | GET | `/api/tickets/{ticketId}` | – | 200 |
-| PATCH | `/api/tickets/{ticketId}` | `{ "title", "content", "typeId" }` | 200 |
+| PATCH | `/api/tickets/{ticketId}` | `{ "title", "summary", "content", "typeId" }`, summary and content optional | 200 |
 | DELETE | `/api/tickets/{ticketId}` | – | 204 |
 | PUT | `/api/tickets/{ticketId}/position` | `{ "columnId", "position" }`, position counted without the ticket | 200 |
 
-A column is `{ id, boardId, name, position }`, a ticket type `{ id, boardId, name, color }` with `color` one of `RED, ORANGE, YELLOW, GREEN, TEAL, BLUE, PURPLE, GRAY` (Java enum `TypeColor`), a ticket `{ id, columnId, typeId, title, content, position }` (title up to 200, content up to 10 000 characters).
+A column is `{ id, boardId, name, position }`, a ticket type `{ id, boardId, name, color }` with `color` one of `RED, ORANGE, YELLOW, GREEN, TEAL, BLUE, PURPLE, GRAY` (Java enum `TypeColor`), a ticket `{ id, columnId, typeId, title, summary, content, position }` (title up to 200, summary up to 140, content up to 10 000 characters; a missing summary or content is stored as `""`). The summary is plain text; the content is Markdown, stored raw and rendered by the frontend.
 
 Errors: 404 unknown board, column, type or ticket; 400 invalid fields, an unknown color, an incomplete column order, a type or column of another board, a ticket position beyond the end; 409 a column or type name already used on the board (case-insensitive), a type still used by tickets, a column that still has tickets, or a database constraint hit by a concurrent change. There is one board (id 1), created by the first migration; boards cannot be managed through the API yet. The second migration gives it the types Bug, Feature and Task.
 
@@ -93,9 +93,10 @@ Backend:
 - Never edit a migration that is committed: Flyway stores a checksum and refuses to start. Add the next `V3__...` instead. Locally, `docker compose down -v` resets the database.
 - Tests: Mockito unit tests for services, `@WebMvcTest` for controllers, `@DataJpaTest` and `@SpringBootTest` with Testcontainers for database behaviour.
 
-Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`, `settings-bar/`, `type-legend/`; child components used by only one parent sit in its folder), `data/` for the services and models, `shared/` for code used by several components (`type-label/`, `type-colors.ts`, form schemas and error texts).
+Frontend (`frontend/src/app/board/`): one folder per component (`board-page/`, `board-column/`, `add-column-form/`, `settings-bar/`, `type-legend/`; child components used by only one parent sit in its folder), `data/` for the services and models, `shared/` for code used by several components (`type-label/`, `type-colors.ts`, `markdown/`, form schemas and error texts).
 - `BoardService`, `TicketTypeService` and `TicketService` each hold their list for the current board in an `httpResource` and update it locally instead of reloading. Moves are optimistic: the list changes first, and on a failed save the service reloads the saved state. `TicketService.byColumn` groups the tickets per column.
 - `BoardPage` (route `/board`, lazy loaded) shows the `SettingsBar` (legend and a collapsible panel to manage ticket types) and the columns as a horizontal CDK drop list. `BoardColumn` shows one column: its rename and delete buttons, its tickets as a CDK drop list connected by id to the other columns' lists, `AddTicketForm`, and opens `TicketDialog` (CDK Dialog) to view, edit or delete a ticket. Forms use Signal Forms.
+- Markdown: `shared/markdown/markdown.ts` (`renderMarkdown()`) parses GitHub Flavored Markdown with `marked` (single line breaks kept, raw HTML shown as text) and always cleans the result with `DOMPurify`; never put user text into `[innerHTML]` any other way. `MarkdownView` shows it with the Tailwind typography plugin (`prose`); `MarkdownEditor` is a Signal Forms control (`FormValueControl<string>`, bound with `[formField]`) with a "Schreiben / Vorschau" switch. The card shows only the summary, never the content.
 - Type colors come from a fixed palette; `type-colors.ts` writes every Tailwind class out in full (Tailwind finds classes by scanning the source). A type is always shown with its name, never by color alone.
 - The UI text is German, code and comments are English. Error messages come from the HTTP status, not from the backend's English `detail`.
 - Accessibility is kept to cheap basics (semantic HTML, labels, visible focus, keyboard-friendly forms and dialogs), see `frontend/CLAUDE.md`. Columns and tickets are moved by mouse only.

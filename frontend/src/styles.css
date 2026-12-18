@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Styles for rendered Markdown (`prose` classes), see MarkdownView. */
+@plugin '@tailwindcss/typography';
 /* Backdrop and positioning for the CDK dialog (ticket details). */
 @import '@angular/cdk/overlay-prebuilt.css';
 

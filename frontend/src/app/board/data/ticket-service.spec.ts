@@ -6,9 +6,33 @@ import { BoardService } from './board-service';
 import { Ticket } from './ticket';
 import { TicketService } from './ticket-service';
 
-const a: Ticket = { id: 1, columnId: 10, typeId: 1, title: 'A', content: '', position: 0 };
-const b: Ticket = { id: 2, columnId: 10, typeId: 1, title: 'B', content: '', position: 1 };
-const x: Ticket = { id: 3, columnId: 11, typeId: 1, title: 'X', content: '', position: 0 };
+const a: Ticket = {
+  id: 1,
+  columnId: 10,
+  typeId: 1,
+  title: 'A',
+  summary: '',
+  content: '',
+  position: 0,
+};
+const b: Ticket = {
+  id: 2,
+  columnId: 10,
+  typeId: 1,
+  title: 'B',
+  summary: '',
+  content: '',
+  position: 1,
+};
+const x: Ticket = {
+  id: 3,
+  columnId: 11,
+  typeId: 1,
+  title: 'X',
+  summary: '',
+  content: '',
+  position: 0,
+};
 
 describe('TicketService', () => {
   let service: TicketService;
@@ -50,9 +74,14 @@ describe('TicketService', () => {
   it('posts a new ticket and adds it to its column', async () => {
     await loadTickets([a]);
 
-    const created = service.createTicket(10, { title: 'B', content: 'text', typeId: 1 });
+    const created = service.createTicket(10, {
+      title: 'B',
+      summary: 's',
+      content: 'text',
+      typeId: 1,
+    });
     const request = http.expectOne({ method: 'POST', url: '/api/columns/10/tickets' });
-    expect(request.request.body).toEqual({ title: 'B', content: 'text', typeId: 1 });
+    expect(request.request.body).toEqual({ title: 'B', summary: 's', content: 'text', typeId: 1 });
     request.flush({ ...b, content: 'text' });
     await created;
 
@@ -62,9 +91,19 @@ describe('TicketService', () => {
   it('replaces an edited ticket in the loaded list', async () => {
     await loadTickets([a, b]);
 
-    const updated = service.updateTicket(1, { title: 'A2', content: 'more', typeId: 2 });
+    const updated = service.updateTicket(1, {
+      title: 'A2',
+      summary: 's2',
+      content: 'more',
+      typeId: 2,
+    });
     const request = http.expectOne({ method: 'PATCH', url: '/api/tickets/1' });
-    expect(request.request.body).toEqual({ title: 'A2', content: 'more', typeId: 2 });
+    expect(request.request.body).toEqual({
+      title: 'A2',
+      summary: 's2',
+      content: 'more',
+      typeId: 2,
+    });
     request.flush({ ...a, title: 'A2', content: 'more', typeId: 2 });
     await updated;
 

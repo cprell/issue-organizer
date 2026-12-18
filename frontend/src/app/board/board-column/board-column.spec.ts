@@ -16,7 +16,15 @@ import { TicketDialog } from './ticket-dialog/ticket-dialog';
 const todo: Column = { id: 10, boardId: 1, name: 'To Do', position: 0 };
 const done: Column = { id: 11, boardId: 1, name: 'Done', position: 1 };
 const bug: TicketType = { id: 1, boardId: 1, name: 'Bug', color: 'RED' };
-const crash: Ticket = { id: 30, columnId: 10, typeId: 1, title: 'Crash', content: '', position: 0 };
+const crash: Ticket = {
+  id: 30,
+  columnId: 10,
+  typeId: 1,
+  title: 'Crash',
+  summary: '',
+  content: '',
+  position: 0,
+};
 
 describe('BoardColumn', () => {
   let fixture: ComponentFixture<BoardColumn>;
