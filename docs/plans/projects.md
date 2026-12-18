@@ -32,7 +32,7 @@ Branch: `feature/projects`, created from `develop` before step 1.
 
 - [x] 1. Flyway `V5__unique_board_name.sql`, `Board.rename()`, `BoardRepository` queries (ordered list, name exists); `@DataJpaTest`
 - [x] 2. `BoardService`: list, get, create (with default columns and types), rename, delete (tickets first); Mockito tests and an integration test for create and delete against the database
-- [ ] 3. `BoardController` with DTOs; `@WebMvcTest`
+- [x] 3. `BoardController` with DTOs; `@WebMvcTest`
 - [ ] 4. Frontend: routes `/projects/:boardId`, `BoardService.boardId` from the route, header with project name and back link; component tests
 - [ ] 5. Frontend: `ProjectService` and `ProjectsPage` (list, create); tests
 - [ ] 6. Frontend: rename and delete a project (confirmation dialog); tests
