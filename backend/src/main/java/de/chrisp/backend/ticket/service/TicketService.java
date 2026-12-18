@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TicketService {
 
 	public static final int MAX_TITLE_LENGTH = 200;
+	public static final int MAX_SUMMARY_LENGTH = 140;
 	public static final int MAX_CONTENT_LENGTH = 10_000;
 
 	private final BoardRepository boards;
@@ -63,19 +64,22 @@ public class TicketService {
 	}
 
 	/** Adds a ticket at the bottom of a column. The type must belong to the column's board. */
-	public Ticket createTicket(long columnId, String title, String content, long typeId) {
+	public Ticket createTicket(
+			long columnId, String title, String summary, String content, long typeId) {
 		BoardColumn column = requireColumn(columnId);
 		TicketType type = requireTypeOfBoard(typeId, column);
 		int position = (int) tickets.countByColumnId(columnId);
-		return tickets.save(
-				new Ticket(column, type, cleanTitle(title), cleanContent(content), position));
+		return tickets.save(new Ticket(
+				column, type, cleanTitle(title), cleanSummary(summary), cleanContent(content),
+				position));
 	}
 
-	/** Changes title, content and type. The type must belong to the ticket's board. */
-	public Ticket updateTicket(long ticketId, String title, String content, long typeId) {
+	/** Changes title, summary, content and type. The type must belong to the ticket's board. */
+	public Ticket updateTicket(
+			long ticketId, String title, String summary, String content, long typeId) {
 		Ticket ticket = requireTicket(ticketId);
 		TicketType type = requireTypeOfBoard(typeId, ticket.getColumn());
-		ticket.edit(cleanTitle(title), cleanContent(content), type);
+		ticket.edit(cleanTitle(title), cleanSummary(summary), cleanContent(content), type);
 		return ticket;
 	}
 
@@ -158,6 +162,16 @@ public class TicketService {
 		if (trimmed.length() > MAX_TITLE_LENGTH) {
 			throw new InvalidTicketException(
 					"Ticket title must be at most " + MAX_TITLE_LENGTH + " characters");
+		}
+		return trimmed;
+	}
+
+	/** The summary is optional; a missing one is stored as an empty text. */
+	private static String cleanSummary(String summary) {
+		String trimmed = summary == null ? "" : summary.strip();
+		if (trimmed.length() > MAX_SUMMARY_LENGTH) {
+			throw new InvalidTicketException(
+					"Ticket summary must be at most " + MAX_SUMMARY_LENGTH + " characters");
 		}
 		return trimmed;
 	}
