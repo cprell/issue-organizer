@@ -15,6 +15,7 @@ import { FormField, FormRoot, form } from '@angular/forms/signals';
 import { TicketService } from '../../data/ticket-service';
 import { TicketTypeService } from '../../data/ticket-type-service';
 import { MarkdownEditor } from '../../shared/markdown/markdown-editor/markdown-editor';
+import { toggleTask } from '../../shared/markdown/markdown-tasks';
 import { MarkdownView } from '../../shared/markdown/markdown-view/markdown-view';
 import { TicketFormModel, ticketErrorMessage, ticketFormSchema } from '../../shared/ticket-form';
 import { TypeLabel } from '../../shared/type-label/type-label';
@@ -60,6 +61,7 @@ export class TicketDialog {
   protected readonly mode = signal<Mode>('view');
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal<string | undefined>(undefined);
+  protected readonly taskError = signal<string | undefined>(undefined);
 
   private readonly editButton = viewChild<ElementRef<HTMLButtonElement>>('editButton');
   private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
@@ -120,6 +122,21 @@ export class TicketDialog {
         this.dialogRef.close();
       }
     });
+  }
+
+  /** Ticks or unticks a task of the content and saves the ticket at once. */
+  protected async toggleTask(index: number): Promise<void> {
+    const ticket = this.ticket();
+    const content = ticket ? toggleTask(ticket.content, index) : undefined;
+    if (content === undefined) {
+      return;
+    }
+    this.taskError.set(undefined);
+    try {
+      await this.ticketService.updateContent(this.data.ticketId, content);
+    } catch (error) {
+      this.taskError.set(ticketErrorMessage(error, 'Die Aufgabe konnte nicht gespeichert werden.'));
+    }
   }
 
   protected startEditing(): void {

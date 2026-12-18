@@ -25,12 +25,14 @@ describe('TicketDialog', () => {
   let element: HTMLElement;
   const tickets = signal<Ticket[]>([]);
   const updateTicket = vi.fn();
+  const updateContent = vi.fn();
   const deleteTicket = vi.fn();
   const close = vi.fn();
 
   beforeEach(async () => {
     tickets.set([crash]);
     updateTicket.mockReset();
+    updateContent.mockReset();
     deleteTicket.mockReset();
     close.mockReset();
     TestBed.configureTestingModule({
@@ -42,6 +44,7 @@ describe('TicketDialog', () => {
           useValue: {
             tickets: { value: tickets, isLoading: () => false },
             updateTicket,
+            updateContent,
             deleteTicket,
           },
         },
@@ -129,6 +132,40 @@ describe('TicketDialog', () => {
 
     expect(field('title')).not.toBeNull();
     expect(element.textContent).toContain('Die Eingaben sind ungültig.');
+  });
+
+  describe('task lists', () => {
+    beforeEach(async () => {
+      tickets.set([{ ...crash, content: '- [ ] reproduce\n- [ ] fix' }]);
+      await fixture.whenStable();
+    });
+
+    function box(index: number): HTMLInputElement {
+      return element.querySelectorAll<HTMLInputElement>('app-markdown-view input')[index];
+    }
+
+    it('saves the ticket when a task is ticked', async () => {
+      updateContent.mockImplementation(async (_id: number, content: string) => {
+        tickets.set([{ ...crash, content }]);
+      });
+
+      box(1).click();
+      await fixture.whenStable();
+
+      expect(updateContent).toHaveBeenCalledWith(30, '- [ ] reproduce\n- [x] fix');
+      expect(box(1).checked).toBe(true);
+    });
+
+    it('explains when ticking cannot be saved', async () => {
+      updateContent.mockRejectedValue(new HttpErrorResponse({ status: 500 }));
+
+      box(0).click();
+      await fixture.whenStable();
+
+      expect(element.querySelector('[role=alert]')?.textContent).toContain(
+        'Der Server ist nicht erreichbar.',
+      );
+    });
   });
 
   it('asks before deleting and closes after the delete', async () => {

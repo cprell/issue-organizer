@@ -65,6 +65,80 @@ describe('MarkdownEditor', () => {
     expect(element.textContent).toContain('Nichts für die Vorschau.');
   });
 
+  function select(start: number, end: number) {
+    textarea()!.setSelectionRange(start, end);
+  }
+
+  function toolbarButton(label: string): HTMLButtonElement | null {
+    return element.querySelector(`[role=toolbar] button[aria-label="${label}"]`);
+  }
+
+  it('formats the selection from the toolbar and keeps the formatted text selected', async () => {
+    select(0, 5);
+
+    toolbarButton('Fett')!.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.model().content).toBe('**Start**');
+    expect(textarea()?.value).toBe('**Start**');
+    expect([textarea()!.selectionStart, textarea()!.selectionEnd]).toEqual([2, 7]);
+    expect(document.activeElement).toBe(textarea());
+  });
+
+  it('offers every format of the toolbar', () => {
+    const labels = [...element.querySelectorAll('[role=toolbar] button')].map((b) =>
+      b.getAttribute('aria-label'),
+    );
+
+    expect(labels).toEqual([
+      'Fett',
+      'Kursiv',
+      'Überschrift',
+      'Liste',
+      'Aufgabe',
+      'Zitat',
+      'Code',
+      'Link',
+    ]);
+  });
+
+  it('turns the line of the cursor into a task', async () => {
+    select(2, 2);
+
+    toolbarButton('Aufgabe')!.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.model().content).toBe('- [ ] Start');
+    expect(textarea()!.selectionStart).toBe(8);
+  });
+
+  it('knows Ctrl+B and Ctrl+I, and keeps the browser from acting on them', async () => {
+    select(0, 5);
+    const ctrlI = new KeyboardEvent('keydown', { key: 'i', ctrlKey: true, cancelable: true });
+
+    textarea()!.dispatchEvent(ctrlI);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.model().content).toBe('*Start*');
+    expect(ctrlI.defaultPrevented).toBe(true);
+  });
+
+  it('ignores other keys with Ctrl', async () => {
+    const ctrlA = new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, cancelable: true });
+
+    textarea()!.dispatchEvent(ctrlA);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.model().content).toBe('Start');
+    expect(ctrlA.defaultPrevented).toBe(false);
+  });
+
+  it('hides the toolbar in the preview', async () => {
+    await click('Vorschau');
+
+    expect(element.querySelector('[role=toolbar]')).toBeNull();
+  });
+
   it('marks the textarea invalid and the field touched like a native control', async () => {
     await type('too long');
     textarea()!.dispatchEvent(new Event('blur'));

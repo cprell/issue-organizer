@@ -45,6 +45,30 @@ export class TicketService {
     return updated;
   }
 
+  /**
+   * Saves a new content, for small changes such as a ticked task. Optimistic like a move: the
+   * list changes at once; if saving fails, the saved state is loaded again. The answer does not
+   * replace the local ticket, so a second change made meanwhile is not undone by the first answer.
+   */
+  async updateContent(ticketId: number, content: string): Promise<void> {
+    const ticket = this.tickets.value().find((t) => t.id === ticketId);
+    if (!ticket) {
+      return;
+    }
+    this.tickets.update((tickets) =>
+      tickets.map((t) => (t.id === ticketId ? { ...t, content } : t)),
+    );
+    const { title, summary, typeId } = ticket;
+    try {
+      await firstValueFrom(
+        this.http.patch<Ticket>(`/api/tickets/${ticketId}`, { title, summary, content, typeId }),
+      );
+    } catch (error) {
+      this.tickets.reload();
+      throw error;
+    }
+  }
+
   /** Deletes a ticket. The backend closes the gap in its column; the local list does the same. */
   async deleteTicket(ticketId: number): Promise<void> {
     try {

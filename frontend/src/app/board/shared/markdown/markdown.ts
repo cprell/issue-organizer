@@ -33,13 +33,36 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+export interface RenderOptions {
+  /**
+   * Leaves the checkboxes of task lists enabled and numbers them in order (`data-task-index`,
+   * 0 for the first), so a click can be traced back to its task (see toggleTask).
+   */
+  readonly clickableTasks?: boolean;
+}
+
 /**
  * Turns Markdown into HTML that is safe to put into the page. The text is user input, so the
  * HTML is always cleaned: marked itself does not protect against XSS.
  */
-export function renderMarkdown(text: string): string {
+export function renderMarkdown(text: string, options: RenderOptions = {}): string {
   const html = markdown.parse(text, { async: false });
-  return purifier.sanitize(html, { USE_PROFILES: { html: true } });
+  const clean = purifier.sanitize(html, { USE_PROFILES: { html: true } });
+  return options.clickableTasks ? enableTasks(clean) : clean;
+}
+
+/**
+ * Runs after DOMPurify and only removes `disabled` and sets numbers, so it adds nothing unsafe.
+ * Raw HTML is shown as text, so every checkbox left is one of a task list.
+ */
+function enableTasks(html: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  template.content.querySelectorAll('input[type=checkbox]').forEach((box, index) => {
+    box.removeAttribute('disabled');
+    box.setAttribute('data-task-index', String(index));
+  });
+  return template.innerHTML;
 }
 
 /**
