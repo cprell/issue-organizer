@@ -87,9 +87,17 @@
     </div>
 
     @if (ticket.content) {
-      <app-markdown-view [text]="ticket.content" />
+      <app-markdown-view
+        [text]="ticket.content"
+        [tasksClickable]="true"
+        (taskToggled)="toggleTask($event)"
+      />
     } @else {
       <p class="text-ink-muted">Kein Inhalt.</p>
+    }
+
+    @if (taskError()) {
+      <p role="alert" class="text-sm text-danger">{{ taskError() }}</p>
     }
 
     @if (deleteError()) {

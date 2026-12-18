@@ -110,6 +110,42 @@ describe('TicketService', () => {
     expect(titlesOf(10)).toEqual(['A2', 'B']);
   });
 
+  describe('changing the content alone', () => {
+    const contentOf = (id: number) => service.tickets.value().find((t) => t.id === id)?.content;
+
+    it('shows the new content at once and saves it with the other fields', async () => {
+      await loadTickets([{ ...a, summary: 's', content: '- [ ] x' }, b]);
+
+      const saved = service.updateContent(1, '- [x] x');
+
+      expect(contentOf(1)).toBe('- [x] x');
+      const request = http.expectOne({ method: 'PATCH', url: '/api/tickets/1' });
+      expect(request.request.body).toEqual({
+        title: 'A',
+        summary: 's',
+        content: '- [x] x',
+        typeId: 1,
+      });
+      request.flush({ ...a, summary: 's', content: '- [x] x' });
+      await saved;
+    });
+
+    it('loads the saved state again when saving fails', async () => {
+      await loadTickets([a]);
+
+      const saved = service.updateContent(1, 'new');
+      http
+        .expectOne({ method: 'PATCH', url: '/api/tickets/1' })
+        .flush(null, { status: 500, statusText: 'Server Error' });
+
+      await expect(saved).rejects.toMatchObject({ status: 500 });
+      TestBed.tick();
+      http.expectOne('/api/boards/1/tickets').flush([a]);
+      await TestBed.inject(ApplicationRef).whenStable();
+      expect(contentOf(1)).toBe('');
+    });
+  });
+
   it('removes a deleted ticket and closes the gap in its column', async () => {
     const c: Ticket = { ...a, id: 4, title: 'C', position: 2 };
     await loadTickets([a, b, c, x]);
