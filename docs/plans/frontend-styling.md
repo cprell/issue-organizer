@@ -30,7 +30,7 @@ Branch: `feature/styling`, created from `develop` (after `feature/markdown` was 
 - [x] 3. Column and cards: icon buttons in the header row, divider under it, ticket count; cards lift on hover; component tests where behaviour changes
 - [x] 4. Font: Nunito was tried and dropped at the owner's request; the system font stays
 - [x] 5. Dark mode: dark values for all tokens under `.dark`, `@custom-variant dark`, `prose-invert` for Markdown, a toggle in the header (follows the system by default, choice kept in `localStorage`); tests for the toggle
-- [ ] 6. Wrap-up: `CLAUDE.md` (layout, palette convention), full check, pull request against `develop`
+- [x] 6. Wrap-up: `CLAUDE.md` (layout, palette convention), full check, pull request against `develop`
 
 ## Questions and answers
 
