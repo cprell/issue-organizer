@@ -39,7 +39,7 @@ Branch: `feature/markdown-toolbar`, created from `develop` before step 1.
 - [x] 3. `toggleTask(text, index)`; unit tests including code blocks and nested lists
 - [x] 4. `renderMarkdown` option for clickable tasks, `MarkdownView` output `taskToggled`; tests (attribute kept by DOMPurify, click emits the index)
 - [x] 5. Ticket dialog: ticking saves the ticket, message on failure; component test
-- [ ] 6. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
+- [x] 6. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
 
 ## Questions
 
