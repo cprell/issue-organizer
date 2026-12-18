@@ -30,6 +30,7 @@ Branch: `feature/screenshots`, created from `develop` before step 1.
 - Step 3: format detection is its own enum `ImageFormat` (magic numbers, MIME type), tested without Spring. The service also checks the 10 MB itself (400), as a second line behind the multipart limit (413) that step 4 configures. One `InvalidImageException` for empty, too large and wrong format.
 - Step 4: no change to `ApiExceptionHandler` was needed: its base class `ResponseEntityExceptionHandler` already answers `MaxUploadSizeExceededException` with a 413 problem response (and a missing `file` part with 400). Checked with curl against the running app: a real 11 MB upload gets 413, not a dropped connection. `max-request-size` is 11 MB, a little above the file limit, for the multipart headers.
 - Step 4a: springdoc 3.3.0, the version built against Spring Boot 4.2.0; not managed by Boot, so its version is a property in the pom. No annotations on the controllers: springdoc reads paths, bodies and the multipart file field by itself.
+- Step 5: the placeholder is `![Bild wird hochgeladen … (n)]()`: the number tells parallel uploads apart, the empty URL keeps the preview from requesting a broken image. Images go on a line of their own (`insertBlock`). `replacePlaceholder` also moves the user's selection, since they may type on while an upload runs. Alt text = file name without extension, brackets escaped.
 
 ## Steps
 
@@ -39,7 +40,7 @@ Branch: `feature/screenshots`, created from `develop` before step 1.
 - [x] 3. `ImageService`: store (board exists, type by magic number, size) and load; exceptions; Mockito tests
 - [x] 4. `ImageController` with DTO, multipart config and the 413 handler; `@WebMvcTest`, try it with `curl`
 - [x] 4a. Intermediate step (owner's request): springdoc-openapi 3.3.0 for Swagger UI; test that `/v3/api-docs` lists the endpoints
-- [ ] 5. Frontend `ImageService.upload()`; placeholder insert and replace as pure functions in `markdown-format.ts`; unit tests
+- [x] 5. Frontend `ImageService.upload()`; placeholder insert and replace as pure functions in `markdown-format.ts`; unit tests
 - [ ] 6. `MarkdownEditor`: paste, drop and "Bild" button, upload with placeholder, error message; images in the view open in a new tab; component tests
 - [ ] 7. Wrap-up: `CLAUDE.md`, full check, pull request against `develop`
 
