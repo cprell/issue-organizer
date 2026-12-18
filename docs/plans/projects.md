@@ -24,10 +24,14 @@ Branch: `feature/projects`, created from `develop` before step 1.
 - **Routing:** `/projects` (start page, `''` redirects there) and `/projects/:boardId` (the board page). `BoardService.boardId` follows the route parameter (component input binding), so `TicketService`, `TicketTypeService` and `ImageService` switch with it, without change. An unknown id shows the load error with a link back to the overview.
 - **Start page** `ProjectsPage`: the projects as a grid of cards (name, link to the board), a "+ Projekt" form. Rename and delete sit on the card (icon buttons, like columns). The board header shows the project name and a link "← Projekte".
 
+## Changes while coding
+
+- Step 2: tickets are deleted with the derived `TicketRepository.deleteByColumnBoardId`, which loads them and deletes one by one; fine for a board's few hundred tickets, and Hibernate runs these deletes before the board's. The default columns and types are constants in `BoardService`; a name taken by a concurrent create still hits `uq_board_name` and becomes a 409.
+
 ## Steps
 
 - [x] 1. Flyway `V5__unique_board_name.sql`, `Board.rename()`, `BoardRepository` queries (ordered list, name exists); `@DataJpaTest`
-- [ ] 2. `BoardService`: list, get, create (with default columns and types), rename, delete (tickets first); Mockito tests and an integration test for create and delete against the database
+- [x] 2. `BoardService`: list, get, create (with default columns and types), rename, delete (tickets first); Mockito tests and an integration test for create and delete against the database
 - [ ] 3. `BoardController` with DTOs; `@WebMvcTest`
 - [ ] 4. Frontend: routes `/projects/:boardId`, `BoardService.boardId` from the route, header with project name and back link; component tests
 - [ ] 5. Frontend: `ProjectService` and `ProjectsPage` (list, create); tests

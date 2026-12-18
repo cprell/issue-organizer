@@ -16,4 +16,12 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 	boolean existsByColumnId(Long columnId);
 
 	boolean existsByTypeId(Long typeId);
+
+	/**
+	 * Deletes all tickets of a board, before the board itself: tickets block deleting their
+	 * columns and types (ON DELETE RESTRICT). Loads the tickets and deletes them one by one.
+	 *
+	 * @return the number of deleted tickets
+	 */
+	long deleteByColumnBoardId(Long boardId);
 }
