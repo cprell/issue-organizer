@@ -49,6 +49,9 @@ describe('renderMarkdown', () => {
     const href = (text: string) => render(text).querySelector('a')?.getAttribute('href');
 
     expect(href('[Google](www.google.de)')).toBe('https://www.google.de');
+    expect(href('[Dev](localhost:4200/board)')).toBe('https://localhost:4200/board');
+    expect(href('[Wiki](example.com:8080)')).toBe('https://example.com:8080');
+    expect(href('[Call](tel:+49123)')).toBe('tel:+49123');
     expect(href('[Docs](https://example.com/a)')).toBe('https://example.com/a');
     expect(href('[Mail](mailto:me@example.com)')).toBe('mailto:me@example.com');
     expect(href('[Top](#top)')).toBe('#top');

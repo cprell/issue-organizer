@@ -12,6 +12,12 @@ const markdown = new Marked({
     // Raw HTML in the text is shown as text, not interpreted. Plain Markdown is enough here.
     html: ({ text }) => escapeHtml(text),
   },
+  // Before rendering, so DOMPurify checks the final href (see withScheme).
+  walkTokens: (token) => {
+    if (token.type === 'link') {
+      token.href = withScheme(token.href);
+    }
+  },
 });
 
 /**
@@ -22,7 +28,6 @@ const purifier = DOMPurify(window);
 purifier.addHook('afterSanitizeAttributes', (node) => {
   // Links open in a new tab, so the board stays open; noopener keeps the new page away from it.
   if (node.tagName === 'A' && node.hasAttribute('href')) {
-    node.setAttribute('href', withScheme(node.getAttribute('href') ?? ''));
     node.setAttribute('target', '_blank');
     node.setAttribute('rel', 'noopener noreferrer');
   }
@@ -39,13 +44,17 @@ export function renderMarkdown(text: string): string {
 
 /**
  * `[Docs](www.example.com)` would be a path relative to the app (localhost:4200/www.example.com).
- * Tickets have no use for relative links, so a link without a scheme gets https://. Runs after
- * DOMPurify has checked the href, and a link with a scheme (e.g. mailto:) stays as it is.
+ * Tickets have no use for relative links, so a link without a scheme gets https://.
+ *
+ * `host:port` (localhost:4200) looks like a scheme to DOMPurify, which would drop the href, so
+ * this runs before DOMPurify and treats "word, colon, digit" as a port. Known schemes stay as
+ * they are, also tel:+49...; other schemes (javascript:) stay too, and DOMPurify removes them.
  */
 function withScheme(href: string): string {
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(href);
+  const knownScheme = /^(https?|mailto|tel):/i.test(href);
+  const otherScheme = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(href);
   const isLocal = /^[/#?]/.test(href);
-  return hasScheme || isLocal || href === '' ? href : `https://${href}`;
+  return knownScheme || otherScheme || isLocal || href === '' ? href : `https://${href}`;
 }
 
 function escapeHtml(text: string): string {
