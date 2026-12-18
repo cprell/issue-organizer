@@ -16,8 +16,14 @@ export class TicketTypeService {
     { defaultValue: [] },
   );
 
+  /**
+   * The types, or none while loading failed. `types.value()` throws in the error state, so
+   * everything that is shown anyway (cards, forms) reads this instead; the board shows the error.
+   */
+  readonly list = computed(() => (this.types.hasValue() ? this.types.value() : []));
+
   /** Look-up for ticket cards, which know only the type id. */
-  readonly byId = computed(() => new Map(this.types.value().map((type) => [type.id, type])));
+  readonly byId = computed(() => new Map(this.list().map((type) => [type.id, type])));
 
   /** Creates a type. Rejects with the HttpErrorResponse if the backend refuses. */
   async createType(name: string, color: TypeColor): Promise<TicketType> {

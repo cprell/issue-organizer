@@ -23,7 +23,7 @@ describe('AddTicketForm', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: TicketService, useValue: { createTicket } },
-        { provide: TicketTypeService, useValue: { types: { value: types } } },
+        { provide: TicketTypeService, useValue: { list: types } },
       ],
     });
     fixture = TestBed.createComponent(AddTicketForm);

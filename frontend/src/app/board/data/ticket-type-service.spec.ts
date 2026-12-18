@@ -41,6 +41,18 @@ describe('TicketTypeService', () => {
     expect(service.byId().get(3)).toEqual(task);
   });
 
+  it('gives an empty list and look-up while loading failed, instead of throwing', async () => {
+    TestBed.tick();
+    http
+      .expectOne('/api/boards/1/ticket-types')
+      .flush(null, { status: 504, statusText: 'Gateway Timeout' });
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(service.types.error()).toBeTruthy();
+    expect(service.list()).toEqual([]);
+    expect(service.byId().size).toBe(0);
+  });
+
   it('posts a new type and keeps the list sorted by name', async () => {
     await loadTypes([bug, task]);
 

@@ -8,7 +8,7 @@
   >
     + Ticket hinzufügen
   </button>
-} @else if (types.value().length === 0) {
+} @else if (types().length === 0) {
   <div class="flex flex-col gap-2 rounded border border-line bg-card p-2 text-sm">
     <p class="text-ink">
       Es gibt noch keine Ticket-Typen. Lege zuerst unter „Einstellungen“ einen an.
@@ -49,7 +49,7 @@
       [formField]="ticketForm.typeId"
       class="rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
     >
-      @for (type of types.value(); track type.id) {
+      @for (type of types(); track type.id) {
         <option [value]="type.id">{{ type.name }}</option>
       }
     </select>

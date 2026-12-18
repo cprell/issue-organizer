@@ -23,7 +23,7 @@
         [formField]="editForm.typeId"
         class="rounded border border-line-strong bg-card px-2 py-1 focus:outline-2 focus:outline-focus"
       >
-        @for (type of types.value(); track type.id) {
+        @for (type of types(); track type.id) {
           <option [value]="type.id">{{ type.name }}</option>
         }
       </select>

@@ -31,7 +31,7 @@ export class AddTicketForm {
 
   readonly column = input.required<Column>();
 
-  protected readonly types = inject(TicketTypeService).types;
+  protected readonly types = inject(TicketTypeService).list;
   protected readonly isOpen = signal(false);
   protected readonly idPrefix = computed(() => `column-${this.column().id}-new-ticket`);
 
@@ -90,7 +90,7 @@ export class AddTicketForm {
 
   protected open(): void {
     // Start with the first type, so the common case needs no choice.
-    const firstType = this.types.value()[0];
+    const firstType = this.types()[0];
     this.model.set({
       title: '',
       summary: '',
