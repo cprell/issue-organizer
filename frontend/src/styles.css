@@ -72,14 +72,6 @@
   @apply rounded-lg shadow-lg;
 }
 
-/*
- * A dragged ticket tilts a little, like a card picked up from a table. `rotate` is separate from
- * `transform`, which the CDK sets to move the preview with the mouse.
- */
-.ticket-drag-preview {
-  rotate: 3deg;
-}
-
 .cdk-drag-placeholder {
   opacity: 0.3;
 }

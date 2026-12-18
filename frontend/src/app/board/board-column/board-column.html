@@ -110,13 +110,7 @@
     [attr.aria-label]="'Tickets in ' + column().name"
   >
     @for (ticket of tickets(); track ticket.id) {
-      <!-- The preview class tilts the dragged card a little, see styles.css. -->
-      <li
-        cdkDrag
-        [cdkDragData]="ticket"
-        cdkDragPreviewClass="ticket-drag-preview"
-        class="cursor-grab active:cursor-grabbing"
-      >
+      <li cdkDrag [cdkDragData]="ticket" class="cursor-grab active:cursor-grabbing">
         <app-ticket-card [ticket]="ticket" (openDetails)="openTicket(ticket)" />
       </li>
     }
