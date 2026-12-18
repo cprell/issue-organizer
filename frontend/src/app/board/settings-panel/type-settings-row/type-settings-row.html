@@ -1,5 +1,9 @@
-<form [formRoot]="typeForm" class="flex flex-col gap-1">
-  <div class="flex flex-wrap items-center gap-2">
+<!-- A small card: name and color on top, preview and buttons below. -->
+<form
+  [formRoot]="typeForm"
+  class="flex h-full flex-col gap-2 rounded-lg border border-line bg-canvas p-2"
+>
+  <div class="flex gap-2">
     <label [for]="idPrefix() + '-name'" class="sr-only">Name des Typs {{ type().name }}</label>
     <input
       [id]="idPrefix() + '-name'"
@@ -8,7 +12,7 @@
       [formField]="typeForm.name"
       [attr.aria-invalid]="showError()"
       [attr.aria-describedby]="idPrefix() + '-error'"
-      class="w-48 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
     />
     <label [for]="idPrefix() + '-color'" class="sr-only">Farbe des Typs {{ type().name }}</label>
     <select
@@ -20,7 +24,9 @@
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
-    <span class="w-40"><app-type-label [type]="preview()" /></span>
+  </div>
+  <div class="flex items-center gap-1">
+    <span class="min-w-0 flex-1"><app-type-label [type]="preview()" /></span>
     <button
       type="submit"
       [disabled]="typeForm().submitting()"

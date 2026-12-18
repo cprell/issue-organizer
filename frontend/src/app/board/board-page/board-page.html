@@ -1,6 +1,19 @@
 <div class="p-6">
-  <h1 class="mb-4 text-2xl font-bold">Board</h1>
-  <app-settings-bar />
+  <header class="mb-4 flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold">Board</h1>
+    <button
+      type="button"
+      [attr.aria-expanded]="settingsOpen()"
+      aria-controls="board-settings"
+      (click)="toggleSettings()"
+      class="flex items-center gap-1 rounded px-3 py-1 text-sm font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+    >
+      <span aria-hidden="true">{{ settingsOpen() ? '▾' : '▸' }}</span>
+      Einstellungen
+    </button>
+  </header>
+  <!-- Kept in the DOM while closed, so aria-controls always points to an element. -->
+  <app-settings-panel id="board-settings" class="mb-6 block" [hidden]="!settingsOpen()" />
 
   @if (columns.error()) {
     <div
@@ -19,6 +32,21 @@
   } @else if (columns.isLoading() && columns.value().length === 0) {
     <p class="text-ink-muted">Spalten werden geladen …</p>
   } @else {
+    @if (types.error()) {
+      <div
+        role="alert"
+        class="mb-4 flex items-center gap-4 rounded border border-danger-line bg-danger-soft p-3 text-danger"
+      >
+        <p>Die Ticket-Typen konnten nicht geladen werden.</p>
+        <button
+          type="button"
+          (click)="types.reload()"
+          class="rounded border border-danger-line px-3 py-1 font-medium hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+        >
+          Erneut versuchen
+        </button>
+      </div>
+    }
     @if (tickets.error()) {
       <div
         role="alert"
@@ -55,9 +83,21 @@
           }
         </ol>
       } @else {
-        <p class="w-72 shrink-0 text-ink-muted">Noch keine Spalten. Lege rechts die erste an.</p>
+        <p class="flex items-center gap-2 text-ink-muted">
+          Noch keine Spalten.
+          @if (!settingsOpen()) {
+            <button
+              type="button"
+              (click)="openSettings()"
+              class="rounded px-2 py-1 font-medium text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+            >
+              In den Einstellungen anlegen
+            </button>
+          } @else {
+            Lege oben in den Einstellungen die erste an.
+          }
+        </p>
       }
-      <app-add-column-form />
     </div>
   }
 </div>

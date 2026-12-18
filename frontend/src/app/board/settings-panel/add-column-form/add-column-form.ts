@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form } from '@angular/forms/signals';
-import { BoardService } from '../data/board-service';
-import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../shared/column-name';
+import { BoardService } from '../../data/board-service';
+import { ColumnNameModel, columnErrorMessage, columnNameSchema } from '../../shared/column-name';
 
-/** Form at the end of the board that adds a column. */
+/** Form in the settings panel that adds a column at the end of the board. */
 @Component({
   selector: 'app-add-column-form',
   imports: [FormField, FormRoot],

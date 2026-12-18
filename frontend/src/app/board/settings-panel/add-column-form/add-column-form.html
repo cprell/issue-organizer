@@ -1,0 +1,26 @@
+<form [formRoot]="columnForm" class="flex flex-col gap-1">
+  <label for="new-column-name" class="text-sm font-medium text-ink">Neue Spalte</label>
+  <div class="flex gap-2">
+    <input
+      id="new-column-name"
+      type="text"
+      autocomplete="off"
+      [formField]="columnForm.name"
+      [attr.aria-invalid]="showError()"
+      aria-describedby="new-column-error"
+      class="min-w-0 flex-1 rounded border border-line-strong bg-card px-2 py-1 text-ink focus:outline-2 focus:outline-focus"
+    />
+    <button
+      type="submit"
+      [disabled]="columnForm().submitting()"
+      class="rounded bg-accent px-3 py-1 font-medium text-accent-ink hover:bg-accent-strong focus:outline-2 focus:outline-offset-2 focus:outline-focus disabled:opacity-60"
+    >
+      Hinzufügen
+    </button>
+  </div>
+  <p id="new-column-error" class="text-sm text-danger" aria-live="polite">
+    @if (showError()) {
+      {{ errorMessage() }}
+    }
+  </p>
+</form>
