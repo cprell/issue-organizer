@@ -64,9 +64,10 @@ describe('BoardColumn', () => {
     await fixture.whenStable();
   });
 
+  /** Finds a button by its text or, for icon buttons, by its aria-label. */
   function button(label: string): HTMLButtonElement {
     const match = [...element.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === label,
+      (b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label,
     );
     if (!match) {
       throw new Error(`No button "${label}"`);
@@ -91,7 +92,7 @@ describe('BoardColumn', () => {
 
   describe('rename', () => {
     it('opens a field with the current name and focuses it', async () => {
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
 
       expect(input()?.value).toBe('To Do');
       expect(document.activeElement).toBe(input());
@@ -99,18 +100,18 @@ describe('BoardColumn', () => {
 
     it('saves the trimmed name and returns the focus to the rename button', async () => {
       renameColumn.mockResolvedValue({ ...todo, name: 'Backlog' });
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
       await type(' Backlog ');
 
       await click('Speichern');
 
       expect(renameColumn).toHaveBeenCalledWith(10, 'Backlog');
       expect(input()).toBeNull();
-      expect(document.activeElement).toBe(button('Umbenennen'));
+      expect(document.activeElement).toBe(button('Spalte To Do umbenennen'));
     });
 
     it('does not call the backend when the name is unchanged', async () => {
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
 
       await click('Speichern');
 
@@ -119,7 +120,7 @@ describe('BoardColumn', () => {
     });
 
     it('cancels with Escape', async () => {
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
       await type('Backlog');
 
       input()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -127,11 +128,11 @@ describe('BoardColumn', () => {
 
       expect(renameColumn).not.toHaveBeenCalled();
       expect(input()).toBeNull();
-      expect(document.activeElement).toBe(button('Umbenennen'));
+      expect(document.activeElement).toBe(button('Spalte To Do umbenennen'));
     });
 
     it('keeps the typed name when another column moves', async () => {
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
       await type('Backlog');
 
       // Moving columns renumbers them, so this column arrives as a new object.
@@ -142,7 +143,7 @@ describe('BoardColumn', () => {
     });
 
     it('rejects a blank name', async () => {
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
       await type('  ');
 
       await click('Speichern');
@@ -153,7 +154,7 @@ describe('BoardColumn', () => {
 
     it('keeps the field open and explains a name conflict', async () => {
       renameColumn.mockRejectedValue(new HttpErrorResponse({ status: 409 }));
-      await click('Umbenennen');
+      await click('Spalte To Do umbenennen');
       await type('Done');
 
       await click('Speichern');
@@ -165,7 +166,7 @@ describe('BoardColumn', () => {
 
   describe('delete', () => {
     it('asks first and focuses the harmless choice', async () => {
-      await click('Löschen');
+      await click('Spalte To Do löschen');
 
       expect(element.textContent).toContain('Spalte „To Do“ wirklich löschen?');
       expect(document.activeElement).toBe(button('Abbrechen'));
@@ -174,7 +175,7 @@ describe('BoardColumn', () => {
 
     it('deletes after confirming', async () => {
       deleteColumn.mockResolvedValue(undefined);
-      await click('Löschen');
+      await click('Spalte To Do löschen');
 
       await click('Löschen'); // the confirm button
 
@@ -182,18 +183,18 @@ describe('BoardColumn', () => {
     });
 
     it('keeps the column when cancelled', async () => {
-      await click('Löschen');
+      await click('Spalte To Do löschen');
 
       await click('Abbrechen');
 
       expect(deleteColumn).not.toHaveBeenCalled();
-      expect(document.activeElement).toBe(button('Löschen'));
+      expect(document.activeElement).toBe(button('Spalte To Do löschen'));
     });
 
     it('cannot be cancelled while the delete is running, so a failure still arrives', async () => {
       let fail!: (error: unknown) => void;
       deleteColumn.mockReturnValue(new Promise<void>((_resolve, reject) => (fail = reject)));
-      await click('Löschen');
+      await click('Spalte To Do löschen');
       await click('Löschen'); // the confirm button
 
       expect(button('Abbrechen').disabled).toBe(true);
@@ -213,7 +214,7 @@ describe('BoardColumn', () => {
 
     it('explains that a column with tickets cannot be deleted', async () => {
       deleteColumn.mockRejectedValue(new HttpErrorResponse({ status: 409 }));
-      await click('Löschen');
+      await click('Spalte To Do löschen');
 
       await click('Löschen');
 
@@ -224,7 +225,7 @@ describe('BoardColumn', () => {
 
     it('shows an error when deleting fails', async () => {
       deleteColumn.mockRejectedValue(new HttpErrorResponse({ status: 504 }));
-      await click('Löschen');
+      await click('Spalte To Do löschen');
 
       await click('Löschen');
 
@@ -249,6 +250,15 @@ describe('BoardColumn', () => {
       );
       expect(titles).toEqual(['Crash', 'Slow']);
       expect(element.textContent).not.toContain('Noch keine Tickets');
+    });
+
+    it('shows the number of tickets next to the name', async () => {
+      expect(element.textContent).toContain('0 Tickets');
+
+      byColumn.set(new Map([[10, [crash, { ...crash, id: 31, title: 'Slow', position: 1 }]]]));
+      await fixture.whenStable();
+
+      expect(element.textContent).toContain('2 Tickets');
     });
   });
 

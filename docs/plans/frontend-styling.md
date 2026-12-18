@@ -19,13 +19,14 @@ Branch: `feature/styling`, created from `develop` (after `feature/markdown` was 
 - **Settings panel in two columns** on wide screens (`Spalten` | `Ticket-Typen`), stacked on narrow ones. `AddColumnForm` moves from the board row into the panel (folder `settings-bar/add-column-form/`). The type rows get a compact grid layout. The "Einstellungen" button moves into the header row next to the title.
 - **`SettingsBar` became `SettingsPanel`** (folder `settings-panel/`): the board page owns the open state and the button in the header; the panel only shows the content. The type load error, formerly shown by the legend, is now an alert on the board page (like the tickets error) and a short note in the panel.
 - **Empty board text** changes from "Lege rechts die erste an" to a hint to the settings, which opens the panel.
-- **Column header:** name, drag handle and buttons on top, then a divider (`border-b`), then the tickets.
+- **Column header:** drag handle, name, ticket count and icon buttons (inline SVG pencil and trash, `aria-label` and `title`) in one row; rename form or delete question below it; then a divider (`border-b`), then the tickets.
+- **Card motion:** hover lift with Tailwind (`hover:-translate-y-0.5`, off with `motion-reduce:`); the dragged ticket gets `cdkDragPreviewClass="ticket-drag-preview"`, which `styles.css` tilts with the CSS `rotate` property (separate from the `transform` the CDK sets).
 
 ## Steps
 
 - [x] 1. Palette: semantic `@theme` tokens in `styles.css`, pastel `type-colors.ts`, page background, soft accent for all buttons and inputs; adjust specs that check classes
 - [x] 2. Settings panel: remove the legend, header row with the button, two-column layout, move `AddColumnForm` into it, compact type rows, new empty-board text; component tests
-- [ ] 3. Column and cards: icon buttons in the header row, divider under it, ticket count; cards lift on hover, dragged card tilts; component tests where behaviour changes
+- [x] 3. Column and cards: icon buttons in the header row, divider under it, ticket count; cards lift on hover, dragged card tilts; component tests where behaviour changes
 - [ ] 4. Font: Nunito via `@fontsource`, served locally, set as `--font-sans` in `@theme`
 - [ ] 5. Dark mode: dark values for all tokens under `.dark`, `@custom-variant dark`, `prose-invert` for Markdown, a toggle in the header (follows the system by default, choice kept in `localStorage`); tests for the toggle
 - [ ] 6. Wrap-up: `CLAUDE.md` (layout, palette convention), full check, pull request against `develop`

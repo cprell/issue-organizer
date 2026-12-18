@@ -2,50 +2,91 @@
   class="flex w-72 shrink-0 flex-col gap-2 rounded-lg bg-surface p-3"
   [attr.aria-labelledby]="headingId()"
 >
-  <div class="flex items-center gap-2">
-    <span
-      cdkDragHandle
-      aria-hidden="true"
-      title="Ziehen zum Verschieben"
-      class="cursor-grab select-none px-1 text-ink-muted active:cursor-grabbing"
-      >⠿</span
-    >
-    <!-- Stays in the DOM while renaming (visually hidden) so the section keeps its name. -->
-    <h2 [id]="headingId()" class="font-semibold text-ink" [class.sr-only]="mode() === 'renaming'">
-      {{ column().name }}
-    </h2>
-  </div>
-
-  @if (mode() === 'renaming') {
-    <app-column-rename-form [column]="column()" (closed)="stopRenaming()" />
-  } @else if (mode() === 'confirmingDelete') {
-    <app-column-delete-confirm
-      [column]="column()"
-      (cancelled)="cancelDelete()"
-      (failed)="deleteFailed($event)"
-    />
-  } @else {
-    <div class="flex gap-2">
-      <button
-        #renameButton
-        type="button"
-        (click)="startRenaming()"
-        [attr.aria-label]="'Spalte ' + column().name + ' umbenennen'"
-        class="rounded px-2 py-1 text-sm text-ink hover:bg-ink/10 focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+  <!-- The header: name, ticket count and buttons, then the divider that sets off the tickets. -->
+  <div class="flex flex-col gap-2 border-b border-line pb-2">
+    <div class="flex items-center gap-2">
+      <span
+        cdkDragHandle
+        aria-hidden="true"
+        title="Ziehen zum Verschieben"
+        class="cursor-grab select-none px-1 text-ink-muted active:cursor-grabbing"
+        >⠿</span
       >
-        Umbenennen
-      </button>
-      <button
-        #deleteButton
-        type="button"
-        (click)="askToDelete()"
-        [attr.aria-label]="'Spalte ' + column().name + ' löschen'"
-        class="rounded px-2 py-1 text-sm text-danger hover:bg-danger/10 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+      <!-- Stays in the DOM while renaming (visually hidden) so the section keeps its name. -->
+      <h2
+        [id]="headingId()"
+        class="min-w-0 break-words font-semibold text-ink"
+        [class.sr-only]="mode() === 'renaming'"
       >
-        Löschen
-      </button>
+        {{ column().name }}
+      </h2>
+      <span class="rounded-full bg-ink/10 px-2 text-xs font-medium text-ink-muted">
+        {{ tickets().length }}<span class="sr-only"> Tickets</span>
+      </span>
+      @if (mode() === 'buttons') {
+        <div class="ml-auto flex">
+          <button
+            #renameButton
+            type="button"
+            (click)="startRenaming()"
+            [attr.aria-label]="'Spalte ' + column().name + ' umbenennen'"
+            title="Umbenennen"
+            class="rounded p-1 text-ink-muted hover:bg-ink/10 hover:text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+          >
+            <!-- Pencil -->
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-4"
+            >
+              <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+              <path d="M13 7l4 4" />
+            </svg>
+          </button>
+          <button
+            #deleteButton
+            type="button"
+            (click)="askToDelete()"
+            [attr.aria-label]="'Spalte ' + column().name + ' löschen'"
+            title="Löschen"
+            class="rounded p-1 text-ink-muted hover:bg-danger/10 hover:text-danger focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+          >
+            <!-- Trash can -->
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-4"
+            >
+              <path d="M4 7h16" />
+              <path d="M9 7V4h6v3" />
+              <path d="M6 7l1 13h10l1-13" />
+              <path d="M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        </div>
+      }
     </div>
-  }
+
+    @if (mode() === 'renaming') {
+      <app-column-rename-form [column]="column()" (closed)="stopRenaming()" />
+    } @else if (mode() === 'confirmingDelete') {
+      <app-column-delete-confirm
+        [column]="column()"
+        (cancelled)="cancelDelete()"
+        (failed)="deleteFailed($event)"
+      />
+    }
+  </div>
 
   @if (deleteError()) {
     <p role="alert" class="text-sm text-danger">{{ deleteError() }}</p>
@@ -69,7 +110,13 @@
     [attr.aria-label]="'Tickets in ' + column().name"
   >
     @for (ticket of tickets(); track ticket.id) {
-      <li cdkDrag [cdkDragData]="ticket">
+      <!-- The preview class tilts the dragged card a little, see styles.css. -->
+      <li
+        cdkDrag
+        [cdkDragData]="ticket"
+        cdkDragPreviewClass="ticket-drag-preview"
+        class="cursor-grab active:cursor-grabbing"
+      >
         <app-ticket-card [ticket]="ticket" (openDetails)="openTicket(ticket)" />
       </li>
     }
